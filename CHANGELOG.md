@@ -1,5 +1,9 @@
 # Catatan Versi — Stok Bakso Gepeng Mas Her
 
+## v0.1.2 — 23 Nov 2026
+- Halaman publik `/privasi/` (Kebijakan Privasi), syarat publish login Google; tautan di halaman masuk.
+- Google Cloud project `baksogepengmasher`: branding, domain itpio.id, status In production, OAuth client "Stok Mas Her Web".
+
 ## v0.1.1 — 23 Nov 2026
 - Akun developer (jasawebcustom@gmail.com) dengan akses penuh (owner) dan **terkunci**: tidak bisa diubah, diturunkan, atau dinonaktifkan dari aplikasi oleh siapa pun. Hanya bisa diubah lewat Supabase SQL Editor.
 - Halaman Staf menampilkan tanda 🔒 Terkunci.

@@ -47,6 +47,9 @@ export default function LoginPage() {
       </button>
       <p className="text-xs text-white/60 mt-3 max-w-xs">Pakai Gmail yang sudah didaftarkan owner. Tidak perlu password lain.</p>
       {err && <p className="text-red-300 text-sm mt-4">{err}</p>}
+      <a href="/privasi/" className="text-xs text-white/50 underline mt-10">
+        Kebijakan Privasi
+      </a>
     </div>
   );
 }
