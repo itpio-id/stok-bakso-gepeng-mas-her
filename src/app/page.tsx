@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { navFor, Page } from "@/components/Shell";
 import { Alert, Card, MenuGrid, MenuIcon, SectionTitle, StatCard } from "@/components/ui";
@@ -19,7 +20,8 @@ export default function Home() {
 }
 
 function Dashboard() {
-  const { me, locations, version, locName } = useApp();
+  const { me, locations, version, locName, signOut } = useApp();
+  const router = useRouter();
   const { stock } = useStock();
   const low = useLowStock(stock);
   const [counts, setCounts] = useState({ menunggu: 0, kirim: 0, datang: 0 });
@@ -162,6 +164,23 @@ function Dashboard() {
             ))}
           </div>
         </>
+      )}
+
+      {/* Staf tidak punya halaman akun (nama di header tidak bisa diklik), jadi tombol keluar ada di sini */}
+      {role !== "owner" && (
+        <div className="pt-2 text-center">
+          <button
+            type="button"
+            onClick={async () => {
+              if (!confirm("Keluar dari akun ini?")) return;
+              await signOut();
+              router.replace("/login/");
+            }}
+            className="min-h-11 px-5 rounded-full border border-line bg-white text-sm font-semibold text-muted hover:text-brand hover:border-brand cursor-pointer"
+          >
+            Keluar dari akun
+          </button>
+        </div>
       )}
     </>
   );

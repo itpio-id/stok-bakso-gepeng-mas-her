@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
+import { MadeBy } from "@/components/MadeBy";
 import { useApp } from "@/lib/app-context";
 import { supabase } from "@/lib/supabase";
 
@@ -50,6 +51,7 @@ export default function LoginPage() {
       <a href="/privasi/" className="text-xs text-white/50 underline mt-10">
         Kebijakan Privasi
       </a>
+      <MadeBy dark className="mt-3" />
     </div>
   );
 }

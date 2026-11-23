@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { BizDate, FormLayout, ItemQtyList, Segmented, Summary, summaryLines, toLines, type Qty } from "@/components/forms";
+import { FormLayout, ItemQtyList, Summary, summaryLines, toLines, type Qty } from "@/components/forms";
 import { Page } from "@/components/Shell";
 import { Button, Field, inputCls, useToast } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
@@ -12,14 +12,15 @@ import { rpc } from "@/lib/supabase";
 import { isBoss, type Item, type OrderKind } from "@/lib/types";
 
 export default function OrderBaruPage() {
+  const [date, setDate] = useState(""); // "" = hari ini
   return (
-    <Page title="Buat Order" back="/order/" wide>
-      <Form />
+    <Page title="Buat Order" back="/order/" wide date={date} onDate={setDate}>
+      <Form date={date} />
     </Page>
   );
 }
 
-function Form() {
+function Form({ date: picked }: { date: string }) {
   const { me, locations, locName, bump, items } = useApp();
   const router = useRouter();
   const { stock, loaded } = useStock();
@@ -35,7 +36,7 @@ function Form() {
   const [q, setQ] = useState<Qty>({});
   const [note, setNote] = useState("");
   const [approve, setApprove] = useState(false);
-  const [date, setDate] = useState(me!.today);
+  const date = picked || me!.today;
   const [busy, setBusy] = useState(false);
   const toast = useToast();
 
@@ -125,39 +126,37 @@ function Form() {
       <FormLayout
         top={
           <>
-            {kinds.length > 1 && (
-              <Segmented
-                label="Jenis order"
-                value={kind}
-                onChange={changeKind}
-                options={[
-                  { id: "minta", label: "Minta barang", hint: "Penerima meminta barang. Perlu ACC owner, lalu pengirim mengirim." },
-                  { id: "kirim", label: "Kirim barang", hint: "Pengirim langsung mengirim. Stok pengirim berkurang saat disimpan, penerima tinggal konfirmasi terima." },
-                ]}
-              />
-            )}
-            {/* Rute barang: pengirim → penerima */}
-            <div className="rounded-2xl bg-ink text-white p-4">
-              <div className="flex items-start gap-2">
+            {/* Satu kartu: jenis order + rute barang (pengirim → penerima) */}
+            <div className="rounded-2xl bg-ink text-white p-3 space-y-3">
+              {kinds.length > 1 && (
+                <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-white/10" role="radiogroup" aria-label="Jenis order">
+                  {(
+                    [
+                      { id: "minta", label: "Minta barang" },
+                      { id: "kirim", label: "Kirim barang" },
+                    ] as const
+                  ).map((o) => (
+                    <button
+                      key={o.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={kind === o.id}
+                      onClick={() => changeKind(o.id)}
+                      className={`min-h-10 rounded-lg text-sm font-bold cursor-pointer transition-colors ${kind === o.id ? "bg-gold text-ink" : "text-white/75 hover:text-white hover:bg-white/10"}`}
+                    >
+                      {o.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="flex items-start gap-2 px-1">
                 {locSlot("Dari", "Pengirim", from, fromFixed, fromOptions, changeFrom)}
                 <span className="pt-6 text-gold text-xl font-black" aria-hidden>
                   →
                 </span>
                 {locSlot("Ke", "Penerima", to, toFixed, toOptions, changeTo)}
               </div>
-              <p className="mt-3 text-xs text-white/75 leading-snug border-t border-white/15 pt-2">
-                {kind === "minta" ? (
-                  <>
-                    <b className="text-white">{locName(to)}</b> meminta barang ke <b className="text-white">{locName(from)}</b>. Setelah di-ACC, {locName(from)} yang mengirim.
-                  </>
-                ) : (
-                  <>
-                    <b className="text-white">{locName(from)}</b> mengirim barang ke <b className="text-white">{locName(to)}</b> sekarang. {locName(to)} mengecek & menekan Diterima.
-                  </>
-                )}
-              </p>
             </div>
-            <BizDate value={date} onChange={setDate} />
           </>
         }
         items={

@@ -51,19 +51,29 @@ function List() {
 
   return (
     <>
-      <Link href="/order/baru/" className="block md:inline-block md:px-8 text-center bg-brand text-white font-bold rounded-full min-h-12 leading-[3rem]">
-        + {me!.role === "dapur" ? "Kirim Barang ke Outlet" : "Buat Order"}
-      </Link>
-      <div className="flex gap-2 overflow-x-auto -mx-4 px-4 pb-1">
-        {FILTERS.map((x) => (
-          <button
-            key={x.key}
-            onClick={() => setF(x.key)}
-            className={`whitespace-nowrap px-3 py-1.5 rounded-full text-sm border ${f === x.key ? "bg-ink text-white border-ink" : "bg-white border-line"}`}
-          >
-            {x.label}
-          </button>
-        ))}
+      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <Link href="/order/baru/" className="block md:inline-block md:px-8 text-center bg-brand text-white font-bold rounded-full min-h-12 leading-[3rem]">
+          + {me!.role === "dapur" ? "Kirim Barang ke Outlet" : "Buat Order"}
+        </Link>
+        <label className="block md:w-72">
+          <span className="block text-sm font-semibold mb-1">Tampilkan order</span>
+          <span className="relative block">
+            <select
+              className="w-full min-h-12 appearance-none rounded-2xl bg-white border border-line pl-4 pr-10 font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand"
+              value={f ?? "aktif"}
+              onChange={(e) => setF(e.target.value)}
+            >
+              {FILTERS.map((x) => (
+                <option key={x.key} value={x.key}>
+                  {x.label}
+                </option>
+              ))}
+            </select>
+            <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden>
+              ▾
+            </span>
+          </span>
+        </label>
       </div>
       {!rows ? (
         <Spinner />

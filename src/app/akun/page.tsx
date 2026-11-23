@@ -58,7 +58,6 @@ function Info() {
         >
           Keluar
         </Button>
-        <p className="text-xs text-center text-muted">Ada kendala aplikasi? Hubungi itpio.id</p>
       </div>
 
       {owner && (

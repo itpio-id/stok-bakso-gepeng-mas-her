@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BizDate, FormLayout, ItemQtyList, LocationSelect, Summary } from "@/components/forms";
+import { FormLayout, ItemQtyList, LocationSelect, Summary } from "@/components/forms";
 import { Page } from "@/components/Shell";
 import { Alert, Button, Field, inputCls, useToast } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
@@ -10,18 +10,19 @@ import { useStock } from "@/lib/hooks";
 import { rpc } from "@/lib/supabase";
 
 export default function OpnamePage() {
+  const [date, setDate] = useState(""); // "" = hari ini
   return (
-    <Page title="Stok Opname" roles={["owner", "supervisor"]} wide>
-      <Form />
+    <Page title="Stok Opname" roles={["owner", "supervisor"]} wide date={date} onDate={setDate}>
+      <Form date={date} />
     </Page>
   );
 }
 
-function Form() {
+function Form({ date: picked }: { date: string }) {
   const { me, items, bump, locName } = useApp();
   const { stock, loaded } = useStock();
   const [loc, setLoc] = useState("dapur");
-  const [date, setDate] = useState(me!.today);
+  const date = picked || me!.today;
   const [q, setQ] = useState<Record<number, string>>({});
   const [reason, setReason] = useState<Record<number, string>>({});
   const [note, setNote] = useState("");
@@ -69,7 +70,6 @@ function Form() {
             </p>
             <Alert tone="yellow">Hari pertama pakai aplikasi: lakukan opname di ketiga lokasi untuk mengisi stok awal.</Alert>
             <LocationSelect value={loc} onChange={(v) => { setLoc(v); setQ({}); setReason({}); }} />
-            <BizDate value={date} onChange={setDate} />
           </>
         }
         items={

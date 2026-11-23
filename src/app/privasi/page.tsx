@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
+import { MadeBy } from "@/components/MadeBy";
 
 export const metadata = { title: "Kebijakan Privasi – Stok Bakso Gepeng Mas Her" };
 
@@ -32,6 +33,7 @@ export default function PrivasiPage() {
       <Link href="/login/" className="underline">
         Kembali ke halaman masuk
       </Link>
+      <MadeBy className="pt-6" />
     </div>
   );
 }

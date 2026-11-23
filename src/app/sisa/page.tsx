@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BizDate, FormLayout, ItemQtyList, LocationSelect, stockInfo, Summary, type Qty } from "@/components/forms";
+import { FormLayout, ItemQtyList, LocationSelect, stockInfo, Summary, type Qty } from "@/components/forms";
 import { Page } from "@/components/Shell";
 import { Alert, Button, useToast } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
@@ -11,19 +11,20 @@ import { rpc, supabase } from "@/lib/supabase";
 import { isBoss } from "@/lib/types";
 
 export default function SisaPage() {
+  const [date, setDate] = useState(""); // "" = hari ini
   return (
-    <Page title="Sisa Harian" roles={["owner", "supervisor", "outlet"]} wide>
-      <Form />
+    <Page title="Sisa Harian" roles={["owner", "supervisor", "outlet"]} wide date={date} onDate={setDate}>
+      <Form date={date} />
     </Page>
   );
 }
 
-function Form() {
+function Form({ date: picked }: { date: string }) {
   const { me, items, bump, version, locName } = useApp();
   const { stock, loaded } = useStock();
   const boss = isBoss(me!.role);
   const [loc, setLoc] = useState(me!.location_id || "putroagung");
-  const [date, setDate] = useState(me!.today);
+  const date = picked || me!.today;
   const [q, setQ] = useState<Qty>({});
   const [done, setDone] = useState<{ by: string; at: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -91,7 +92,6 @@ function Form() {
                 Outlet: <b>{locName(loc)}</b>
               </p>
             )}
-            <BizDate value={date} onChange={setDate} />
             {done && (
               <Alert tone="green">
                 ✅ Sudah dilaporkan oleh <b>{done.by}</b>. Kalau ada yang salah hitung, ubah angkanya lalu simpan lagi (menggantikan laporan sebelumnya).

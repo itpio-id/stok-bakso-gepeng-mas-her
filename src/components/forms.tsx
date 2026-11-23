@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { useApp } from "@/lib/app-context";
-import { fmtDate, fmtNum } from "@/lib/format";
+import { fmtNum } from "@/lib/format";
 import type { Item } from "@/lib/types";
 import { Field, Hint, inputCls } from "./ui";
 
@@ -258,23 +258,6 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
       </div>
       {cur?.hint && <Hint>{cur.hint}</Hint>}
     </div>
-  );
-}
-
-/** Tanggal otomatis. Hanya owner yang bisa mengganti. */
-export function BizDate({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const { me } = useApp();
-  if (me?.role !== "owner")
-    return (
-      <div className="text-sm rounded-2xl bg-white border border-line px-4 py-3">
-        Tanggal: <b>{fmtDate(value || me!.today)}</b>
-        <Hint>Terisi otomatis (hari berganti jam 04.00 pagi).</Hint>
-      </div>
-    );
-  return (
-    <Field label="Tanggal" hint="Otomatis hari ini. Owner boleh mengganti untuk input yang terlewat.">
-      <input type="date" className={inputCls} value={value} max={me.today} onChange={(e) => onChange(e.target.value)} />
-    </Field>
   );
 }
 

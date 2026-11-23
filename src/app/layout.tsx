@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Stok Bakso Gepeng Mas Her",
   description: "Pencatatan stok bahan Dapur Utama, Putroagung, dan Mealhub",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/icon-192.png", apple: "/icon-192.png" },
+  icons: { icon: [{ url: "/favicon.ico", sizes: "any" }, { url: "/icon-192.png", type: "image/png" }], apple: "/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "Stok Mas Her", statusBarStyle: "black-translucent" },
 };
 

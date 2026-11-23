@@ -1,5 +1,14 @@
 # Catatan Versi — Stok Bakso Gepeng Mas Her
 
+## v0.5.0 — 23 Nov 2026 — Logo asli, header & form lebih rapi
+- **Ikon aplikasi & logo** memakai logo asli Bakso Gepeng Mas Her (ikon layar HP, ikon iPhone, favicon, logo di header & halaman masuk).
+- Form input (Buat Order, Produksi, Sisa Harian, Rusak/Retur, Stok Opname): **tanggal & jam** tampil sebaris dengan judul halaman. Owner mengetuk tanggal ✎ untuk mengganti (input terlewat); tanggal mundur ditandai kuning.
+- Buat Order: jenis order (Minta/Kirim barang) digabung dalam satu kartu dengan pilihan **Dari → Ke**; kalimat penjelasan panjang dihapus.
+- Daftar Order: filter status jadi **dropdown** (tidak perlu geser ke samping).
+- Header: untuk owner, nama tampil sebagai **tombol bulat merah** menuju Akun Saya & Pengaturan. Untuk staf hanya nama & jabatan (tidak bisa diklik); tombol **Keluar dari akun** pindah ke bawah Beranda.
+- Teks **"apps made by itpio.id"** di setiap halaman (termasuk Akun Saya, halaman masuk, dan Kebijakan Privasi).
+- Bulatan "N" (indikator mode pengembangan Next.js) dimatikan. Bulatan ini memang tidak muncul di versi online.
+
 ## v0.4.0 — 23 Nov 2026 — Order Pengirim → Penerima, menu lebih ringkas
 **Perlu migrasi database:** jalankan [`supabase/migrations/003_order_pengirim_penerima.sql`](supabase/migrations/003_order_pengirim_penerima.sql) di Supabase SQL Editor **sebelum** memakai versi ini.
 

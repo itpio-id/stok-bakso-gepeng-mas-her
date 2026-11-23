@@ -6,7 +6,9 @@ import { useEffect } from "react";
 import { useApp } from "@/lib/app-context";
 import { configured } from "@/lib/supabase";
 import { ROLE_LABEL, type Role } from "@/lib/types";
+import { DateStamp } from "./DateStamp";
 import { Logo } from "./Logo";
+import { MadeBy } from "./MadeBy";
 import { Spinner } from "./ui";
 
 type NavItem = { href: string; label: string; icon: string };
@@ -42,6 +44,8 @@ export function Page({
   roles,
   back,
   wide,
+  date,
+  onDate,
   children,
 }: {
   title: string;
@@ -49,6 +53,9 @@ export function Page({
   back?: string;
   /** Lebar penuh (beranda, stok, laporan). Default: lebar form yang nyaman dibaca. */
   wide?: boolean;
+  /** Tanggal input (form). Kalau diisi, tanggal & jam tampil sebaris dengan judul. "" = hari ini. */
+  date?: string;
+  onDate?: (v: string) => void;
   children: React.ReactNode;
 }) {
   const { ready, me, session, notRegistered, signOut } = useApp();
@@ -83,6 +90,7 @@ export function Page({
         <button onClick={signOut} className="mt-6 underline">
           Login dengan akun lain
         </button>
+        <MadeBy className="mt-10" />
       </Center>
     );
 
@@ -90,6 +98,8 @@ export function Page({
 
   const allowed = !roles || roles.includes(me.role);
   const nav = navFor(me.role);
+  const owner = me.role === "owner";
+  const stamp = (tone: "dark" | "light") => (onDate ? <DateStamp value={date ?? ""} onChange={onDate} tone={tone} /> : null);
 
   return (
     <div className="min-h-dvh pb-24 md:pb-10">
@@ -111,7 +121,10 @@ export function Page({
               <span className="block text-xs font-semibold text-white/80">Bakso Gepeng Mas Her</span>
             </span>
           </Link>
-          <h1 className="font-bold text-lg truncate flex-1 md:hidden">{title}</h1>
+          <div className="flex-1 min-w-0 md:hidden">
+            <h1 className="font-bold text-lg leading-tight truncate">{title}</h1>
+            {onDate && <div className="mt-0.5">{stamp("dark")}</div>}
+          </div>
           {/* Menu horizontal untuk layar lebar */}
           <nav className="hidden md:flex flex-1 justify-center gap-1">
             {nav.map((n) => {
@@ -127,10 +140,28 @@ export function Page({
               );
             })}
           </nav>
-          <Link href="/akun/" className="text-right leading-tight md:bg-white/10 md:rounded-full md:px-4 md:py-1">
-            <span className="block text-sm font-semibold text-gold">{me.name}</span>
-            <span className="block text-[11px] text-white/70">{ROLE_LABEL[me.role]}</span>
-          </Link>
+          {owner ? (
+            // Owner: tombol bulat merah → Akun Saya (pengaturan WA/email, panduan)
+            <Link
+              href="/akun/"
+              aria-label="Akun Saya & Pengaturan"
+              className={`shrink-0 flex items-center gap-2 rounded-full bg-brand pl-1 pr-3 py-1 shadow-[0_2px_0_rgba(0,0,0,0.35)] ring-2 ring-transparent hover:ring-gold focus-visible:ring-gold transition cursor-pointer ${path?.startsWith("/akun") ? "ring-gold" : ""}`}
+            >
+              <span className="w-8 h-8 rounded-full bg-white text-brand grid place-items-center font-black" aria-hidden>
+                {me.name.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="text-left leading-tight">
+                <span className="block text-sm font-bold text-white max-w-[7rem] truncate">{me.name}</span>
+                <span className="block text-[11px] text-white/85">{ROLE_LABEL[me.role]} · ⚙</span>
+              </span>
+            </Link>
+          ) : (
+            // Staf: hanya nama & jabatan (tidak bisa diklik)
+            <div className="shrink-0 text-right leading-tight">
+              <span className="block text-sm font-semibold text-gold max-w-[8rem] truncate">{me.name}</span>
+              <span className="block text-[11px] text-white/70">{ROLE_LABEL[me.role]}</span>
+            </div>
+          )}
         </div>
         <div className="h-1 bg-brand" />
       </header>
@@ -144,8 +175,10 @@ export function Page({
             </button>
           )}
           <h1 className="text-2xl font-black">{title}</h1>
+          {stamp("light")}
         </div>
         {allowed ? children : <p className="text-center py-10">Halaman ini tidak tersedia untuk peran Anda.</p>}
+        <MadeBy className="pt-6" />
       </main>
 
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-line no-print shadow-[0_-2px_10px_rgba(0,0,0,0.05)]" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>

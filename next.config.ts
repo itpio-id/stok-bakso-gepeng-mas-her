@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
+  // Sembunyikan bulatan "N" (indikator dev Next.js) di pojok kiri bawah saat development
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.css": {

@@ -86,7 +86,7 @@ export default function PanduanPage() {
           items={[
             <>Pesan WA dari outlet berisi link. Ketuk link → login Google (hanya sekali, tersimpan ±30 hari) → <i>ACC</i>.</>,
             <>Order mendesak: Owner bisa <i>Buat Order</i> sendiri dan centang <b>Langsung ACC</b>.</>,
-            <>Atur nomor WA dan email tujuan di <b>Akun Saya</b> (ketuk nama Anda di pojok kanan atas) → <i>Pengaturan</i>.</>,
+            <>Atur nomor WA dan email tujuan di <b>Akun Saya</b> (tombol merah bernama Anda di pojok kanan atas) → <i>Pengaturan</i>.</>,
           ]}
         />
       </Sec>
@@ -106,7 +106,7 @@ export default function PanduanPage() {
         <Steps
           items={[
             <>Hari berganti jam <b>04.00 pagi</b>, jadi input jam 01.00 tetap masuk hari sebelumnya.</>,
-            <>Hanya Owner yang bisa mengganti tanggal (muncul kolom <i>Tanggal</i> di form). Pakai untuk mengisi sisa harian outlet yang lupa lapor.</>,
+            <>Hanya Owner yang bisa mengganti tanggal (ketuk tanggal ✎ di sebelah judul form, misalnya <i>Buat Order</i>). Pakai untuk mengisi sisa harian outlet yang lupa lapor.</>,
           ]}
         />
       </Sec>
@@ -153,7 +153,7 @@ export default function PanduanPage() {
           items={[
             <>Cek internet HP. Tutup aplikasi lalu buka lagi.</>,
             <>Muncul “Akun belum terdaftar”: pastikan Gmail staf sudah ditambahkan & aktif di menu Staf.</>,
-            <>Muncul “Sesi login habis”: Akun → Keluar → masuk lagi.</>,
+            <>Muncul “Sesi login habis”: Beranda → <i>Keluar dari akun</i> (owner: Akun Saya → Keluar) → masuk lagi.</>,
             <>Data tidak muncul / halaman putih / masalah lain: <b>hubungi itpio.id</b> dan kirim screenshot layarnya beserta jam kejadian.</>,
           ]}
         />

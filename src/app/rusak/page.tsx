@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BizDate, FormLayout, ItemQtyList, LocationSelect, Segmented, stockInfo, Summary, summaryLines, toLines, type Qty } from "@/components/forms";
+import { FormLayout, ItemQtyList, LocationSelect, Segmented, stockInfo, Summary, summaryLines, toLines, type Qty } from "@/components/forms";
 import { Page } from "@/components/Shell";
 import { Button, Field, inputCls, useToast } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
@@ -16,14 +16,15 @@ const KINDS = [
 ] as const;
 
 export default function RusakPage() {
+  const [date, setDate] = useState(""); // "" = hari ini
   return (
-    <Page title="Rusak / Retur / Tester" wide>
-      <Form />
+    <Page title="Rusak / Retur / Tester" wide date={date} onDate={setDate}>
+      <Form date={date} />
     </Page>
   );
 }
 
-function Form() {
+function Form({ date: picked }: { date: string }) {
   const { me, locName, bump, items } = useApp();
   const { stock, loaded } = useStock();
   const boss = isBoss(me!.role);
@@ -31,7 +32,7 @@ function Form() {
   const [kind, setKind] = useState<(typeof KINDS)[number]["id"]>("rusak");
   const [q, setQ] = useState<Qty>({});
   const [note, setNote] = useState("");
-  const [date, setDate] = useState(me!.today);
+  const date = picked || me!.today;
   const [busy, setBusy] = useState(false);
   const toast = useToast();
 
@@ -68,7 +69,6 @@ function Form() {
                 Lokasi: <b>{locName(loc)}</b>
               </p>
             )}
-            <BizDate value={date} onChange={setDate} />
             <Segmented label="Jenis" value={kind} onChange={setKind} options={KINDS.map((k) => ({ id: k.id, label: k.label, hint: k.hint }))} />
           </>
         }
