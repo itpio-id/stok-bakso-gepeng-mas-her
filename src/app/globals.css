@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/* Tema dari logo Bakso Gepeng Mas Her: hitam, merah, kuning */
+@theme {
+  --color-brand: #d62718;
+  --color-brand-dark: #a91d11;
+  --color-gold: #ffc20e;
+  --color-ink: #141414;
+  --color-cream: #fff6e5;
+  --color-line: #ead9bf;
+  --color-muted: #6b6257;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+table.report {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+table.report th,
+table.report td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+}
+table.report th {
+  background: var(--color-ink);
+  color: #fff;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+}
+table.report td.num,
+table.report th.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .print-area {
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
