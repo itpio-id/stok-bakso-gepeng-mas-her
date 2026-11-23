@@ -9,6 +9,7 @@ import { ROLE_LABEL, type Role } from "@/lib/types";
 import { DateStamp } from "./DateStamp";
 import { Logo } from "./Logo";
 import { MadeBy } from "./MadeBy";
+import { OwnerSetupGate } from "./OwnerSettings";
 import { Spinner } from "./ui";
 
 type NavItem = { href: string; label: string; icon: string };
@@ -180,6 +181,7 @@ export function Page({
         {allowed ? children : <p className="text-center py-10">Halaman ini tidak tersedia untuk peran Anda.</p>}
         <MadeBy className="pt-6" />
       </main>
+      {owner && <OwnerSetupGate />}
 
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-line no-print shadow-[0_-2px_10px_rgba(0,0,0,0.05)]" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         <div className="max-w-2xl mx-auto grid" style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}>

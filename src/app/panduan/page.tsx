@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Flowchart, StockMap, type FlowStep } from "@/components/Flowchart";
 import { Page } from "@/components/Shell";
+import { TabSwitch } from "@/components/TabSwitch";
 
 export default function PanduanPage() {
   return (
@@ -63,7 +64,7 @@ export default function PanduanPage() {
           items={[
             <>Beranda → <b>Staf & Akses</b> → <i>+ Tambah Staf</i>.</>,
             <>Isi <b>Gmail</b> staf (harus sama persis dengan yang dipakai di HP-nya), nama, peran, dan outlet.</>,
-            <>Staf membuka <b>baksogepeng.itpio.id</b> → <i>Masuk dengan Google</i> → pilih Gmail tersebut. Selesai, tanpa password.</>,
+            <>Staf membuka <b>stokbakgepmasher.itpio.id</b> → <i>Masuk dengan Google</i> → pilih Gmail tersebut. Selesai, tanpa password.</>,
             <>Staf keluar kerja: buka namanya → hilangkan centang <b>Aktif</b>. Dia langsung tidak bisa masuk, riwayat inputnya tetap tersimpan.</>,
             <>Pindah outlet / naik jabatan: ubah peran/outlet di tempat yang sama.</>,
           ]}
@@ -130,7 +131,7 @@ export default function PanduanPage() {
       <Sec title="🌐 Alamat & hosting">
         <Steps
           items={[
-            <>Aplikasi: <b>https://baksogepeng.itpio.id</b> (Cloudflare, gratis).</>,
+            <>Aplikasi: <b>https://stokbakgepmasher.itpio.id</b> (Cloudflare, gratis).</>,
             <>Database: <b>Supabase</b> (gratis). Login staf lewat Google.</>,
             <>Subdomain diatur di Cloudflare → domain itpio.id → <i>Workers & Pages</i> → proyek → <i>Custom domains</i>.</>,
             <>Pasang di HP: Chrome ⋮ → <i>Tambahkan ke layar utama</i> (iPhone: Safari → Bagikan → <i>Tambah ke Layar Utama</i>).</>,
@@ -268,7 +269,7 @@ const FLOWS: { id: string; label: string; title: string; sub: string; steps: Flo
     sub: "Tanpa password, cukup Gmail",
     steps: [
       { lane: "boss", icon: "👥", title: "Owner daftarkan Gmail", desc: <>Beranda → <b>Staf & Akses</b> → <i>+ Tambah Staf</i> → isi Gmail, nama, peran, outlet.</> },
-      { lane: "outlet", icon: "📱", title: "Staf buka aplikasi", desc: <>Buka <b>baksogepeng.itpio.id</b> → <i>Masuk dengan Google</i> → pilih Gmail yang didaftarkan.</> },
+      { lane: "outlet", icon: "📱", title: "Staf buka aplikasi", desc: <>Buka <b>stokbakgepmasher.itpio.id</b> → <i>Masuk dengan Google</i> → pilih Gmail yang didaftarkan.</> },
       { lane: "sistem", icon: "🛡️", title: "Menu sesuai peran", desc: <>Outlet hanya melihat outletnya, dapur hanya dapur. Owner & supervisor melihat semua.</> },
       { lane: "boss", icon: "🚫", title: "Staf keluar kerja", desc: <>Hilangkan centang <b>Aktif</b>. Langsung tidak bisa masuk, riwayat input tetap aman.</> },
     ],
@@ -280,21 +281,7 @@ function Workflows() {
   const f = FLOWS.find((x) => x.id === id)!;
   return (
     <>
-      <div className="flex gap-2 overflow-x-auto -mx-4 px-4 pb-1" role="tablist" aria-label="Pilih alur kerja">
-        {FLOWS.map((x) => (
-          <button
-            key={x.id}
-            role="tab"
-            aria-selected={x.id === id}
-            onClick={() => setId(x.id)}
-            className={`whitespace-nowrap min-h-11 px-4 rounded-full text-sm font-semibold border cursor-pointer transition-colors ${
-              x.id === id ? "bg-brand text-white border-brand" : "bg-white border-line hover:bg-cream"
-            }`}
-          >
-            {x.label}
-          </button>
-        ))}
-      </div>
+      <TabSwitch label="Pilih alur kerja" value={id} onChange={setId} options={FLOWS} tone="brand" />
       <Flowchart key={f.id} title={f.title} sub={f.sub} steps={f.steps} />
     </>
   );

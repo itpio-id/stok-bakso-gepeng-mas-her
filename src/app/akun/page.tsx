@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 import { Page } from "@/components/Shell";
-import { Button, Card, Field, inputCls, SectionTitle, useToast } from "@/components/ui";
+import { OwnerSettingsForm } from "@/components/OwnerSettings";
+import { Button, Card, SectionTitle } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
-import { rpc, supabase } from "@/lib/supabase";
 import { ROLE_LABEL } from "@/lib/types";
 
 export default function AkunPage() {
@@ -85,55 +84,13 @@ function Info() {
   );
 }
 
-/** Pengaturan khusus owner: tujuan permintaan ACC (WhatsApp & email) */
 function OwnerSettings() {
-  const [wa, setWa] = useState("");
-  const [email, setEmail] = useState("");
-  const [busy, setBusy] = useState(false);
-  const toast = useToast();
-
-  useEffect(() => {
-    supabase
-      .from("settings")
-      .select("key,value")
-      .in("key", ["owner_wa", "owner_email"])
-      .then(({ data }) => {
-        const m = Object.fromEntries((data || []).map((r: { key: string; value: string }) => [r.key, r.value || ""]));
-        setWa(m.owner_wa || "");
-        setEmail(m.owner_email || "");
-      });
-  }, []);
-
-  async function save() {
-    const e = email.trim().toLowerCase();
-    if (e && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return toast.err(new Error("Format email belum benar, contoh: nama@gmail.com"));
-    setBusy(true);
-    try {
-      await rpc("rpc_setting_save", { p_key: "owner_wa", p_value: wa.replace(/[^\d+]/g, "") });
-      await rpc("rpc_setting_save", { p_key: "owner_email", p_value: e });
-      toast.ok("Pengaturan tersimpan");
-    } catch (err) {
-      toast.err(err);
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
     <>
       <SectionTitle title="Pengaturan" sub="Khusus owner. Tujuan pesan saat outlet minta ACC order." />
-      <Card className="space-y-3">
-        <Field label="Nomor WhatsApp" hint="Tombol 'Minta ACC via WhatsApp' membuka chat ke nomor ini. Contoh: 0812xxxxxxx">
-          <input className={inputCls} type="tel" inputMode="tel" autoComplete="tel" value={wa} onChange={(e) => setWa(e.target.value)} />
-        </Field>
-        <Field label="Email" hint="Opsional. Kalau diisi, muncul tombol 'Minta ACC via Email' sebagai cadangan WhatsApp.">
-          <input className={inputCls} type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@gmail.com" />
-        </Field>
-        <Button className="w-full" onClick={save} busy={busy}>
-          Simpan Pengaturan
-        </Button>
+      <Card>
+        <OwnerSettingsForm />
       </Card>
-      {toast.node}
     </>
   );
 }

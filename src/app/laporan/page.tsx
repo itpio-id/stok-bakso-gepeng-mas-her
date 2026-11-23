@@ -10,6 +10,7 @@ import { useApp } from "@/lib/app-context";
 import { addDays, fmtDateDoc, fmtNum, fmtStampDoc, weekStart } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 import { TX_LABEL, type Tx, type TxType } from "@/lib/types";
+import { TabSwitch } from "@/components/TabSwitch";
 
 const TABS = [
   { id: "stok", label: "Posisi Stok" },
@@ -54,21 +55,7 @@ function Reports() {
 
   return (
     <>
-      <div className="flex gap-2 overflow-x-auto -mx-4 px-4 pb-1 no-print" role="tablist" aria-label="Jenis laporan">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            role="tab"
-            aria-selected={tab === t.id}
-            onClick={() => setTab(t.id)}
-            className={`whitespace-nowrap min-h-11 px-4 rounded-full text-sm font-semibold border cursor-pointer transition-colors ${
-              tab === t.id ? "bg-ink text-white border-ink" : "bg-white border-line hover:bg-cream"
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <TabSwitch label="Jenis laporan" value={tab} onChange={setTab} options={TABS} />
       {tab !== "stok" && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 no-print">
           <Field label="Dari tanggal">

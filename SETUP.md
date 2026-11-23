@@ -48,9 +48,9 @@ Urutannya: **A. Supabase → B. Google Login → C. Cloudflare → D. Hari perta
 
 1. Supabase → **Authentication → Sign In / Providers → Google** → Enable. Paste Client ID dan Client secret, lalu Save.
 2. Supabase → **Authentication → URL Configuration**:
-   - Site URL: `https://baksogepeng.itpio.id`
+   - Site URL: `https://stokbakgepmasher.itpio.id`
    - Redirect URLs, tambahkan:
-     - `https://baksogepeng.itpio.id/**`
+     - `https://stokbakgepmasher.itpio.id/**`
      - `http://localhost:3000/**` (untuk tes di laptop)
 3. Masa login: Authentication → **Sessions**. Biarkan default. Login akan bertahan selama HP masih membuka aplikasi.
 
@@ -79,7 +79,7 @@ Urutannya: **A. Supabase → B. Google Login → C. Cloudflare → D. Hari perta
 
    Hasilnya alamat seperti `https://stok-baksogepeng.<akun>.workers.dev`.
 
-4. Pasang subdomain: Cloudflare dashboard → **Workers & Pages** → `stok-baksogepeng` → **Settings → Domains & Routes → Add → Custom domain** → `baksogepeng.itpio.id`. DNS diatur otomatis karena itpio.id sudah ada di Cloudflare.
+4. Pasang subdomain: Cloudflare dashboard → **Workers & Pages** → `stok-baksogepeng` → **Settings → Domains & Routes → Add → Custom domain** → `stokbakgepmasher.itpio.id`. DNS diatur otomatis karena itpio.id sudah ada di Cloudflare.
 5. Setiap ada perubahan kode, cukup jalankan `npm run deploy` lagi.
 
 > Kunci anon Supabase memang aman berada di aplikasi web. Keamanan data dijaga oleh aturan database: staf yang tidak terdaftar tidak bisa membaca apa pun, dan angka stok tidak bisa diubah langsung.
@@ -100,7 +100,7 @@ Urutannya: **A. Supabase → B. Google Login → C. Cloudflare → D. Hari perta
 
 2. **Menu → Pengaturan**: isi nomor WA owner untuk ACC order.
 3. **Stok opname serentak** di Dapur Utama, Putroagung, dan Mealhub, dengan catatan "opname awal". Ini mengisi stok awal.
-4. Minta semua staf membuka `baksogepeng.itpio.id` → **Masuk dengan Google** → pasang ke layar HP.
+4. Minta semua staf membuka `stokbakgepmasher.itpio.id` → **Masuk dengan Google** → pasang ke layar HP.
 5. File spreadsheet lama disimpan sebagai arsip saja.
 
 ## Catatan paket gratis
@@ -109,3 +109,12 @@ Urutannya: **A. Supabase → B. Google Login → C. Cloudflare → D. Hari perta
 - **Cloudflare Workers Free**: boleh untuk usaha komersial, dengan batas jauh di atas kebutuhan 3 lokasi.
 
 Kendala teknis: hubungi itpio.id
+
+## Versi & revisi
+Setiap perubahan dicatat di `CHANGELOG.md` dan diberi tag git (`v0.3.0`, `v0.4.0`, …). Nomor versi yang sedang online terlihat di bawah setiap halaman aplikasi.
+
+- Lihat daftar versi: `git tag --sort=-v:refname`
+- Lihat isi perubahan satu versi: `git show v0.6.0 --stat`
+- Bandingkan dua versi: `git diff v0.5.0 v0.6.0`
+- **Kembalikan aplikasi online ke deploy sebelumnya** (cepat, tanpa build): `npx wrangler rollback` lalu pilih versi.
+- Deploy ulang versi lama dari kode: `git checkout v0.5.0` → `npm run deploy` → `git checkout main` (kembali ke versi terbaru).

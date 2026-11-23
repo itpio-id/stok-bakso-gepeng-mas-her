@@ -12,7 +12,7 @@ export default function PrivasiPage() {
         <h1 className="text-xl font-black">Kebijakan Privasi</h1>
       </div>
       <p>
-        Aplikasi <b>Stok Bakso Gepeng Mas Her</b> (baksogepeng.itpio.id) adalah aplikasi internal untuk mencatat stok bahan di Dapur Utama dan outlet
+        Aplikasi <b>Stok Bakso Gepeng Mas Her</b> (stokbakgepmasher.itpio.id) adalah aplikasi internal untuk mencatat stok bahan di Dapur Utama dan outlet
         Bakso Gepeng Mas Her, Surabaya. Aplikasi ini hanya bisa dipakai oleh staf yang didaftarkan oleh owner.
       </p>
       <h2 className="font-bold text-base">Data yang kami gunakan</h2>

@@ -1,5 +1,11 @@
 # Catatan Versi — Stok Bakso Gepeng Mas Her
 
+## v0.6.0 — 23 Nov 2026 — Domain baru, popup pengaturan wajib, menu tanpa geser
+- Alamat aplikasi: **https://stokbakgepmasher.itpio.id** (Panduan, Kebijakan Privasi, kaki laporan, dan SETUP ikut diperbarui).
+- **Popup wajib untuk owner** setelah login, selama nomor WhatsApp owner belum tersimpan. Popup tidak bisa ditutup sebelum pengaturan disimpan, dan tidak muncul lagi setelah tersimpan. Nomor WA wajib, email opsional.
+- Pilihan tab yang dulu digeser ke samping (Laporan, alur kerja di Panduan) sekarang otomatis menjadi **dropdown di layar HP**. Di laptop tetap berupa tombol yang turun ke baris berikutnya bila tidak muat.
+- Nomor versi aplikasi tampil di bawah setiap halaman ("apps made by itpio.id · v0.6.0") agar mudah dicocokkan saat ada revisi.
+
 ## v0.5.0 — 23 Nov 2026 — Logo asli, header & form lebih rapi
 - **Ikon aplikasi & logo** memakai logo asli Bakso Gepeng Mas Her (ikon layar HP, ikon iPhone, favicon, logo di header & halaman masuk).
 - Form input (Buat Order, Produksi, Sisa Harian, Rusak/Retur, Stok Opname): **tanggal & jam** tampil sebaris dengan judul halaman. Owner mengetuk tanggal ✎ untuk mengganti (input terlewat); tanggal mundur ditandai kuning.

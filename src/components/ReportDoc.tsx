@@ -63,7 +63,7 @@ export function ReportDoc({
           </div>
         )}
 
-        <footer className="doc-foot">Dokumen dari aplikasi Stok Bakso Gepeng Mas Her · baksogepeng.itpio.id</footer>
+        <footer className="doc-foot">Dokumen dari aplikasi Stok Bakso Gepeng Mas Her · stokbakgepmasher.itpio.id</footer>
       </div>
     </div>
   );
