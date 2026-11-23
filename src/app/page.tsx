@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Page } from "@/components/Shell";
+import { navFor, Page } from "@/components/Shell";
 import { Alert, Card, MenuGrid, MenuIcon, SectionTitle, StatCard } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
 import { addDays, fmtDate, fmtNum } from "@/lib/format";
@@ -22,7 +22,7 @@ function Dashboard() {
   const { me, locations, version, locName } = useApp();
   const { stock } = useStock();
   const low = useLowStock(stock);
-  const [counts, setCounts] = useState({ menunggu: 0, disetujui: 0, dikirim: 0 });
+  const [counts, setCounts] = useState({ menunggu: 0, kirim: 0, datang: 0 });
   const [reported, setReported] = useState<Set<string>>(new Set());
   const today = me!.today;
   const yesterday = addDays(today, -1);
@@ -31,18 +31,38 @@ function Dashboard() {
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase.from("orders").select("status").in("status", ["menunggu", "disetujui", "dikirim"]);
-      const c = { menunggu: 0, disetujui: 0, dikirim: 0 };
-      (data || []).forEach((o: { status: keyof typeof c }) => c[o.status]++);
+      const { data } = await supabase.from("orders").select("status,outlet_id,from_id").in("status", ["menunggu", "disetujui", "dikirim"]);
+      const c = { menunggu: 0, kirim: 0, datang: 0 };
+      const mine = me!.location_id;
+      (data || []).forEach((o: { status: string; outlet_id: string; from_id: string }) => {
+        const all = !mine; // owner/supervisor melihat semua
+        if (o.status === "menunggu" && (all || o.outlet_id === mine)) c.menunggu++;
+        if (o.status === "disetujui" && (all || o.from_id === mine)) c.kirim++;
+        if (o.status === "dikirim" && (all || o.outlet_id === mine)) c.datang++;
+      });
       setCounts(c);
       const { data: dc } = await supabase.from("daily_counts").select("location_id,biz_date").in("biz_date", [today, yesterday]);
       setReported(new Set((dc || []).map((r: { location_id: string; biz_date: string }) => `${r.location_id}:${r.biz_date}`)));
     })();
-  }, [version, today, yesterday]);
+  }, [version, today, yesterday, me]);
 
   const outlets = locations.filter((l) => l.kind === "outlet" && (boss || l.id === me!.location_id));
   const missedYesterday = outlets.filter((o) => !reported.has(`${o.id}:${yesterday}`));
   const notYetToday = outlets.filter((o) => !reported.has(`${o.id}:${today}`));
+
+  type M = { href: string; icon: string; label: string; badge?: number; show: boolean };
+  const candidates: M[] = [
+    { href: "/order/baru/", icon: role === "dapur" ? "🚚" : "🧾", label: role === "dapur" ? "Kirim Barang" : "Buat Order", show: true },
+    { href: "/produksi/", icon: "🍲", label: "Produksi", show: boss || role === "dapur" },
+    { href: "/sisa/", icon: "📝", label: "Sisa Harian", show: role !== "dapur" },
+    { href: "/rusak/", icon: "🗑️", label: "Rusak / Retur", show: true },
+    { href: "/opname/", icon: "🔍", label: "Stok Opname", show: boss },
+    { href: "/stok/", icon: "📦", label: "Stok", show: !boss },
+    { href: "/admin/staf/", icon: "👥", label: "Staf & Akses", show: role === "owner" },
+    { href: "/admin/item/", icon: "🥣", label: "Item & Minimum", show: role === "owner" },
+  ];
+  const navPaths = navFor(role).map((n) => n.href);
+  const menu = candidates.filter((m) => m.show && !navPaths.includes(m.href.split("?")[0]));
 
   return (
     <>
@@ -57,12 +77,10 @@ function Dashboard() {
           <span className="text-[11px] bg-white/10 rounded-full px-3 py-1 whitespace-nowrap">● Live</span>
         </div>
         <div className="bg-white text-ink grid grid-cols-3 md:grid-flow-col md:auto-cols-fr gap-y-1 md:divide-x divide-line rounded-t-3xl px-2 py-2">
-          {boss && <StatCard label="Order menunggu ACC" value={counts.menunggu} href="/order/?f=menunggu" tone={counts.menunggu ? "red" : undefined} />}
-          {(boss || role === "dapur") && <StatCard label="Siap dikirim" value={counts.disetujui} href="/order/?f=disetujui" />}
-          {(boss || role === "outlet") && <StatCard label="Dalam perjalanan" value={counts.dikirim} href="/order/?f=dikirim" />}
-          {role === "outlet" && <StatCard label="Menunggu ACC" value={counts.menunggu} href="/order/?f=menunggu" />}
-          {role === "dapur" && <StatCard label="Item di bawah minimum" value={low.length} href="/stok/" tone={low.length ? "red" : undefined} />}
-          {boss && <StatCard label="Item di bawah minimum" value={low.length} href="/stok/" tone={low.length ? "red" : undefined} />}
+          {role !== "dapur" && <StatCard label={boss ? "Order menunggu ACC" : "Permintaan menunggu ACC"} value={counts.menunggu} href="/order/?f=menunggu" tone={boss && counts.menunggu ? "red" : undefined} />}
+          {(boss || role === "dapur" || counts.kirim > 0) && <StatCard label={boss ? "Siap dikirim" : "Perlu Anda kirim"} value={counts.kirim} href="/order/?f=disetujui" tone={!boss && counts.kirim ? "red" : undefined} />}
+          {role !== "dapur" && <StatCard label={boss ? "Dalam perjalanan" : "Barang menuju Anda"} value={counts.datang} href="/order/?f=dikirim" />}
+          {(boss || role === "dapur") && <StatCard label="Item di bawah minimum" value={low.length} href={boss ? "/laporan/" : "/stok/"} tone={low.length ? "red" : undefined} />}
           {role !== "dapur" && (
             <StatCard
               label={boss ? "Outlet belum lapor kemarin" : "Sisa hari ini"}
@@ -98,51 +116,19 @@ function Dashboard() {
         </div>
       )}
 
-      {/* Menu ikon */}
-      <SectionTitle title="Menu" sub="Pilih pekerjaan yang mau dicatat" />
-      <Card className="py-5">
-        <MenuGrid>
-          {role === "outlet" && (
-            <>
-              <MenuIcon href="/order/baru/" icon="🧾" label="Buat Order" />
-              <MenuIcon href="/order/?f=dikirim" icon="📦" label="Terima Barang" badge={counts.dikirim} />
-              <MenuIcon href="/sisa/" icon="📝" label="Sisa Harian" />
-              <MenuIcon href="/rusak/" icon="🗑️" label="Rusak / Retur" />
-              <MenuIcon href="/stok/" icon="📊" label="Stok Outlet" />
-              <MenuIcon href="/order/" icon="🗂️" label="Riwayat Order" />
-            </>
-          )}
-          {role === "dapur" && (
-            <>
-              <MenuIcon href="/produksi/" icon="🍲" label="Produksi" />
-              <MenuIcon href="/order/?f=disetujui" icon="🚚" label="Kirim Order" badge={counts.disetujui} />
-              <MenuIcon href="/stok/" icon="📊" label="Stok Dapur" />
-              <MenuIcon href="/rusak/" icon="🗑️" label="Rusak / Retur" />
-              <MenuIcon href="/order/" icon="🗂️" label="Riwayat Order" />
-            </>
-          )}
-          {boss && (
-            <>
-              <MenuIcon href="/order/?f=menunggu" icon="✅" label="ACC Order" badge={counts.menunggu} />
-              <MenuIcon href="/order/baru/" icon="🧾" label="Buat Order" />
-              <MenuIcon href="/produksi/" icon="🍲" label="Produksi" />
-              <MenuIcon href="/order/?f=disetujui" icon="🚚" label="Kirim" badge={counts.disetujui} />
-              <MenuIcon href="/sisa/" icon="📝" label="Sisa Harian" />
-              <MenuIcon href="/rusak/" icon="🗑️" label="Rusak / Retur" />
-              <MenuIcon href="/opname/" icon="🔍" label="Opname" />
-              <MenuIcon href="/stok/" icon="📊" label="Stok" />
-              <MenuIcon href="/laporan/" icon="📈" label="Laporan" />
-              {role === "owner" && (
-                <>
-                  <MenuIcon href="/admin/staf/" icon="👥" label="Staf" />
-                  <MenuIcon href="/admin/item/" icon="🥣" label="Item" />
-                  <MenuIcon href="/panduan/" icon="📖" label="Panduan" />
-                </>
-              )}
-            </>
-          )}
-        </MenuGrid>
-      </Card>
+      {/* Menu ikon: hanya yang tidak ada di menu atas/bawah */}
+      {menu.length > 0 && (
+        <>
+          <SectionTitle title="Menu" sub="Fitur lain di luar menu utama" />
+          <Card className="py-5">
+            <MenuGrid>
+              {menu.map((m) => (
+                <MenuIcon key={m.href} href={m.href} icon={m.icon} label={m.label} badge={m.badge} />
+              ))}
+            </MenuGrid>
+          </Card>
+        </>
+      )}
 
       {/* Stok menipis */}
       {low.length > 0 && (
@@ -151,7 +137,7 @@ function Dashboard() {
             title="Stok di bawah minimum"
             sub="Segera produksi atau order"
             action={
-              <Link href="/stok/" className="text-sm font-semibold text-brand">
+              <Link href={boss ? "/laporan/" : "/stok/"} className="text-sm font-semibold text-brand">
                 Lihat stok →
               </Link>
             }

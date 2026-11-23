@@ -6,7 +6,7 @@ import { Page } from "@/components/Shell";
 
 export default function PanduanPage() {
   return (
-    <Page title="Panduan" roles={["owner"]} back="/menu/">
+    <Page title="Panduan" roles={["owner"]} back="/akun/">
       <p className="text-sm text-muted">
         Halaman ini hanya bisa dilihat Owner. Pakai bagian 1 untuk melatih staf baru.
       </p>
@@ -20,11 +20,14 @@ export default function PanduanPage() {
       <Sec title="🏪 Staf Outlet (Putroagung / Mealhub)">
         <Steps
           items={[
-            <><b>Buat order</b>: Beranda → <i>Buat Order</i> → isi jumlah yang diminta → <i>Kirim Order</i>.</>,
+            <><b>Minta barang</b>: Beranda → <i>Buat Order</i> → jenis <i>Minta barang</i> → pilih <b>Dari</b> (Dapur atau outlet lain). <b>Ke</b> otomatis outlet Anda. Di tiap barang terlihat stok Dapur, Putroagung, dan Mealhub, jadi tahu mintanya ke mana.</>,
+            <>Isi jumlah → <i>Kirim Permintaan</i>.</>,
             <>Tekan <b>💬 Minta ACC via WhatsApp</b>. WA terbuka berisi rincian order dan link. Kirim ke owner.</>,
             <>Tunggu status berubah jadi <i>Di-ACC</i> lalu <i>Dikirim</i>. Halaman update sendiri, tidak perlu refresh.</>,
             <>Saat barang datang: buka order → <b>📦 Diterima</b> → hitung barang, ketik jumlah sebenarnya → <i>Diterima</i>. Kalau beda dengan kiriman, baris jadi merah dan tercatat sebagai selisih.</>,
             <><b>Setiap tutup</b>: menu <i>Sisa</i> → hitung sisa fisik semua item (habis = 0) → <i>Simpan</i>. Batas jam 04.00 pagi. Kalau lupa, owner melihat tanda merah “belum lapor”.</>,
+            <>Ada permintaan dari outlet lain ke outlet Anda? Setelah di-ACC muncul di Beranda (<i>Perlu Anda kirim</i>). Buka → <b>Kirim dari …</b>.</>,
+            <>Mau langsung mengirim kelebihan stok ke outlet lain: <i>Buat Order</i> → jenis <i>Kirim barang</i>.</>,
             <>Ada bakso basi / tester / retur? Menu <i>Rusak</i> → pilih jenis → isi jumlah & keterangan.</>,
           ]}
         />
@@ -34,7 +37,8 @@ export default function PanduanPage() {
         <Steps
           items={[
             <>Setiap selesai masak: <b>Produksi</b> → isi jumlah per item → <i>Simpan</i>. Stok dapur bertambah.</>,
-            <>Menu <b>Kirim</b> menampilkan order yang sudah di-ACC. Buka order → <b>🚚 Kirim Sekarang</b> → ketik jumlah yang benar-benar dimasukkan ke kiriman → <i>Kirim</i>. Stok dapur berkurang.</>,
+            <>Permintaan outlet yang sudah di-ACC ada di menu <b>Order</b> (tab <i>Di-ACC, siap kirim</i>). Buka → <b>🚚 Kirim dari Dapur Utama</b> → ketik jumlah yang benar-benar dikirim → <i>Kirim</i>. Stok dapur berkurang.</>,
+            <>Mau mengirim stok tanpa menunggu permintaan: Beranda → <b>Kirim Barang</b> → pilih outlet tujuan → isi jumlah → <i>Kirim Barang</i>. Stok dapur langsung berkurang, outlet tinggal menekan <i>Diterima</i>.</>,
             <>Order yang belum di-ACC tidak muncul dan tidak bisa dikirim.</>,
             <>Barang rusak di dapur: menu <i>Rusak</i>.</>,
           ]}
@@ -45,7 +49,7 @@ export default function PanduanPage() {
         <Steps
           items={[
             <>Bisa semua yang dilakukan dapur & outlet, untuk lokasi mana pun.</>,
-            <><b>ACC order</b>: buka link dari WA atau Beranda → <i>ACC Order</i> → periksa → <i>✅ ACC / Ubah</i> (boleh ubah jumlah) atau <i>Tolak</i> dengan alasan.</>,
+            <><b>ACC order</b>: buka link dari WA atau Beranda → angka <i>Order menunggu ACC</i> → periksa rute (Dari → Ke) & jumlah → <i>✅ ACC / Ubah</i> (boleh ubah jumlah) atau <i>Tolak</i> dengan alasan.</>,
             <><b>Stok Opname</b>: hitung fisik, ketik angkanya, isi alasan kalau selisih.</>,
             <>Melihat semua <b>Laporan</b>. Tidak bisa mengatur staf dan item.</>,
           ]}
@@ -57,7 +61,7 @@ export default function PanduanPage() {
       <Sec title="👥 Menambah / menonaktifkan staf">
         <Steps
           items={[
-            <>Menu → <b>Staf & Akses</b> → <i>+ Tambah Staf</i>.</>,
+            <>Beranda → <b>Staf & Akses</b> → <i>+ Tambah Staf</i>.</>,
             <>Isi <b>Gmail</b> staf (harus sama persis dengan yang dipakai di HP-nya), nama, peran, dan outlet.</>,
             <>Staf membuka <b>baksogepeng.itpio.id</b> → <i>Masuk dengan Google</i> → pilih Gmail tersebut. Selesai, tanpa password.</>,
             <>Staf keluar kerja: buka namanya → hilangkan centang <b>Aktif</b>. Dia langsung tidak bisa masuk, riwayat inputnya tetap tersimpan.</>,
@@ -69,8 +73,8 @@ export default function PanduanPage() {
       <Sec title="🥣 Item & batas minimum">
         <Steps
           items={[
-            <>Menu → <b>Item & Minimum</b> → ketuk item.</>,
-            <>Atur batas minimum per lokasi. Stok di bawah angka ini muncul <span className="text-brand font-bold">merah</span> di Beranda & Stok. 0 = tanpa peringatan.</>,
+            <>Beranda → <b>Item & Minimum</b> → ketuk item.</>,
+            <>Atur batas minimum per lokasi. Stok di bawah angka ini muncul <span className="text-brand font-bold">merah</span> di Beranda & Laporan. 0 = tanpa peringatan.</>,
             <>Item baru: <i>+ Tambah Item</i>. Item yang tidak dipakai lagi: matikan <i>Aktif</i> (jangan dihapus agar riwayat aman).</>,
             <>Satuan dibuat tetap per item (Bihun = Bal, lainnya Pcs) supaya tidak tercampur.</>,
           ]}
@@ -82,7 +86,7 @@ export default function PanduanPage() {
           items={[
             <>Pesan WA dari outlet berisi link. Ketuk link → login Google (hanya sekali, tersimpan ±30 hari) → <i>ACC</i>.</>,
             <>Order mendesak: Owner bisa <i>Buat Order</i> sendiri dan centang <b>Langsung ACC</b>.</>,
-            <>Atur nomor WA tujuan di Menu → <b>Pengaturan</b>.</>,
+            <>Atur nomor WA dan email tujuan di <b>Akun Saya</b> (ketuk nama Anda di pojok kanan atas) → <i>Pengaturan</i>.</>,
           ]}
         />
       </Sec>
@@ -112,7 +116,7 @@ export default function PanduanPage() {
           items={[
             <><b>Stok</b>: posisi stok terkini 3 lokasi.</>,
             <><b>Mutasi</b>: semua pergerakan, bisa disaring lokasi, item, jenis, staf.</>,
-            <><b>Pengiriman</b>: total kiriman dapur ke tiap outlet per hari/minggu/bulan.</>,
+            <><b>Pengiriman</b>: total kiriman ke tiap outlet per hari/minggu/bulan.</>,
             <><b>Pemakaian</b>: barang terpakai/terjual tiap outlet (dari laporan sisa).</>,
             <><b>Selisih & Rusak</b>: kiriman yang jumlahnya beda + barang rusak/retur/tester.</>,
             <><b>Opname</b>: riwayat koreksi stok.</>,
@@ -188,12 +192,12 @@ function Steps({ items }: { items: React.ReactNode[] }) {
 const FLOWS: { id: string; label: string; title: string; sub: string; steps: FlowStep[] }[] = [
   {
     id: "order",
-    label: "🧾 Order",
-    title: "Alur order outlet → dapur",
-    sub: "Dari permintaan barang sampai barang diterima di outlet",
+    label: "🧾 Minta Barang",
+    title: "Minta barang (outlet → dapur / outlet lain)",
+    sub: "Penerima meminta, owner ACC, pengirim mengirim",
     steps: [
-      { lane: "outlet", icon: "🧾", title: "Buat order", desc: <>Beranda → <i>Buat Order</i> → isi jumlah per item → <i>Kirim Order</i>.</>, effect: { text: "Status: Menunggu ACC", tone: "info" } },
-      { lane: "outlet", icon: "💬", title: "Minta ACC lewat WhatsApp", desc: <>Tekan <b>Minta ACC via WhatsApp</b>. Pesan berisi rincian + link order terkirim ke owner.</> },
+      { lane: "outlet", icon: "🧾", title: "Buat permintaan", desc: <>Buat Order → <i>Minta barang</i> → pilih <b>Dari</b>: Dapur atau outlet lain. Stok ketiga lokasi terlihat di tiap barang.</>, effect: { text: "Status: Menunggu ACC", tone: "info" } },
+      { lane: "outlet", icon: "💬", title: "Minta ACC lewat WhatsApp", desc: <>Tekan <b>Minta ACC via WhatsApp</b> (atau Email). Pesan berisi rute Dari → Ke, rincian, dan link.</> },
       {
         lane: "boss",
         icon: "✅",
@@ -202,9 +206,21 @@ const FLOWS: { id: string; label: string; title: string; sub: string; steps: Flo
         effect: { text: "Status: Di-ACC", tone: "info" },
         branch: { label: "Ditolak", text: "Isi alasan. Order selesai, outlet melihat alasannya. Stok tidak berubah." },
       },
-      { lane: "dapur", icon: "🚚", title: "Kirim barang", desc: <>Menu <b>Kirim</b> → buka order → ketik jumlah yang benar-benar dimasukkan → <b>Kirim</b>.</>, effect: { text: "Stok dapur −", tone: "minus" } },
-      { lane: "outlet", icon: "📦", title: "Terima & hitung", desc: <>Buka order → <b>Diterima</b> → ketik jumlah yang datang.</>, effect: { text: "Stok outlet +", tone: "plus" } },
+      { lane: "dapur", icon: "🚚", title: "Pengirim mengirim", desc: <>Staf lokasi pengirim (Dapur, atau outlet yang dimintai) → buka order → <b>Kirim dari …</b> → ketik jumlah yang dikirim.</>, effect: { text: "Stok pengirim −", tone: "minus" } },
+      { lane: "outlet", icon: "📦", title: "Penerima terima & hitung", desc: <>Buka order → <b>Diterima di …</b> → ketik jumlah yang datang.</>, effect: { text: "Stok penerima +", tone: "plus" } },
       { lane: "sistem", icon: "⚖️", title: "Cek selisih otomatis", desc: <>Kalau jumlah terima ≠ kirim, baris jadi merah dan masuk <b>Laporan → Selisih</b>.</> },
+    ],
+  },
+  {
+    id: "kirim",
+    label: "🚚 Kirim Barang",
+    title: "Kirim barang langsung (dapur → outlet)",
+    sub: "Pengirim mengirim tanpa menunggu permintaan",
+    steps: [
+      { lane: "dapur", icon: "🚚", title: "Buat kiriman", desc: <>Beranda → <b>Kirim Barang</b> → pilih outlet <b>Ke</b> → isi jumlah → <b>Kirim Barang</b>.</>, effect: { text: "Stok dapur −", tone: "minus" } },
+      { lane: "sistem", icon: "🔔", title: "Outlet mendapat kabar", desc: <>Muncul di Beranda outlet sebagai <i>Barang menuju Anda</i>. Tanpa ACC.</>, effect: { text: "Status: Dikirim", tone: "info" } },
+      { lane: "outlet", icon: "📦", title: "Penerima terima & hitung", desc: <>Buka order → <b>Diterima di …</b> → ketik jumlah yang datang.</>, effect: { text: "Stok outlet +", tone: "plus" } },
+      { lane: "sistem", icon: "⚖️", title: "Cek selisih otomatis", desc: <>Selisih kirim vs terima tercatat di <b>Laporan → Selisih</b>.</> },
     ],
   },
   {
@@ -228,8 +244,8 @@ const FLOWS: { id: string; label: string; title: string; sub: string; steps: Flo
     steps: [
       { lane: "dapur", icon: "🍲", title: "Catat produksi", desc: <>Setiap selesai masak: <b>Produksi</b> → isi jumlah → <b>Simpan</b>.</>, effect: { text: "Stok dapur +", tone: "plus" } },
       { lane: "sistem", icon: "🔔", title: "Pantau stok minimum", desc: <>Item di bawah batas minimum tampil <b className="text-brand">merah</b> di Beranda. Jadi patokan produksi berikutnya.</> },
-      { lane: "boss", icon: "✅", title: "Tunggu order di-ACC", desc: <>Order yang belum di-ACC tidak muncul di menu Kirim.</> },
-      { lane: "dapur", icon: "🚚", title: "Kirim ke outlet", desc: <>Ketik jumlah yang benar-benar dikirim → <b>Kirim</b>.</>, effect: { text: "Stok dapur −", tone: "minus" } },
+      { lane: "boss", icon: "✅", title: "Permintaan outlet di-ACC", desc: <>Permintaan yang belum di-ACC belum muncul di dapur.</> },
+      { lane: "dapur", icon: "🚚", title: "Kirim ke outlet", desc: <>Order → <i>Di-ACC, siap kirim</i> → ketik jumlah yang benar-benar dikirim → <b>Kirim</b>. Bisa juga kirim langsung lewat <b>Kirim Barang</b>.</>, effect: { text: "Stok dapur −", tone: "minus" } },
       { lane: "dapur", icon: "🗑️", title: "Barang rusak di dapur", desc: <>Catat di menu <b>Rusak</b> supaya stok tetap cocok.</>, effect: { text: "Stok dapur −", tone: "minus" } },
     ],
   },
@@ -240,7 +256,7 @@ const FLOWS: { id: string; label: string; title: string; sub: string; steps: Flo
     sub: "Angka stok tidak bisa diketik langsung, semua lewat opname",
     steps: [
       { lane: "boss", icon: "🔍", title: "Hitung fisik", desc: <>Hitung semua barang di satu lokasi (Dapur / Putroagung / Mealhub).</> },
-      { lane: "boss", icon: "⌨️", title: "Isi Stok Opname", desc: <>Menu <b>Opname</b> → pilih lokasi → ketik jumlah fisik. Stok sistem tampil sebagai pembanding.</> },
+      { lane: "boss", icon: "⌨️", title: "Isi Stok Opname", desc: <>Beranda → <b>Stok Opname</b> → pilih lokasi → ketik jumlah fisik. Stok sistem tampil sebagai pembanding.</> },
       { lane: "boss", icon: "✍️", title: "Isi alasan selisih", desc: <>Wajib diisi bila fisik ≠ sistem, mis. “salah hitung kemarin”.</> },
       { lane: "sistem", icon: "⚖️", title: "Stok dikoreksi & dicatat", desc: <>Stok menjadi sama dengan fisik. Nama, jam, dan alasan tersimpan di <b>Laporan → Opname</b>.</>, effect: { text: "Stok = fisik", tone: "info" } },
     ],
@@ -251,7 +267,7 @@ const FLOWS: { id: string; label: string; title: string; sub: string; steps: Flo
     title: "Staf baru sampai bisa masuk",
     sub: "Tanpa password, cukup Gmail",
     steps: [
-      { lane: "boss", icon: "👥", title: "Owner daftarkan Gmail", desc: <>Menu → <b>Staf & Akses</b> → <i>+ Tambah Staf</i> → isi Gmail, nama, peran, outlet.</> },
+      { lane: "boss", icon: "👥", title: "Owner daftarkan Gmail", desc: <>Beranda → <b>Staf & Akses</b> → <i>+ Tambah Staf</i> → isi Gmail, nama, peran, outlet.</> },
       { lane: "outlet", icon: "📱", title: "Staf buka aplikasi", desc: <>Buka <b>baksogepeng.itpio.id</b> → <i>Masuk dengan Google</i> → pilih Gmail yang didaftarkan.</> },
       { lane: "sistem", icon: "🛡️", title: "Menu sesuai peran", desc: <>Outlet hanya melihat outletnya, dapur hanya dapur. Owner & supervisor melihat semua.</> },
       { lane: "boss", icon: "🚫", title: "Staf keluar kerja", desc: <>Hilangkan centang <b>Aktif</b>. Langsung tidak bisa masuk, riwayat input tetap aman.</> },

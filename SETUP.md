@@ -16,6 +16,7 @@ Urutannya: **A. Supabase → B. Google Login → C. Cloudflare → D. Hari perta
    - Plan: Free
 3. Tunggu ±2 menit sampai proyek siap.
 4. Menu kiri → **SQL Editor** → **New query**. Paste seluruh isi file [`supabase/schema.sql`](supabase/schema.sql), lalu **Run**. Hasilnya harus *Success*.
+   - **Sudah pernah menjalankan schema versi lama?** Cukup jalankan file di [`supabase/migrations/`](supabase/migrations/) yang belum pernah dijalankan, berurutan nomornya (002, 003, …). Semua file aman dijalankan ulang.
 5. Daftarkan diri Mas sebagai **owner** pertama. Masih di SQL Editor, jalankan (ganti Gmail-nya):
 
    ```sql

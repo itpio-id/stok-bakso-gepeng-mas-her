@@ -242,7 +242,7 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
   return (
     <div>
       <span className="block text-sm font-semibold mb-1">{label}</span>
-      <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-white border border-line" role="radiogroup" aria-label={label}>
+      <div className="grid gap-1 p-1 rounded-2xl bg-white border border-line" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }} role="radiogroup" aria-label={label}>
         {options.map((o) => (
           <button
             key={o.id}

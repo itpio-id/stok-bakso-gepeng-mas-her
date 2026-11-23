@@ -198,9 +198,9 @@ export function StockMap() {
     <figure className="rounded-3xl bg-ink text-white overflow-hidden shadow-sm">
       <div className="px-4 pt-4">
         <h3 className="font-black text-gold leading-tight">Peta alur barang</h3>
-        <p className="text-xs text-white/70">Barang dibuat di dapur, dikirim ke outlet, lalu terjual. Titik merah = barang yang sedang bergerak.</p>
+        <p className="text-xs text-white/70">Barang dibuat di dapur, dikirim ke outlet (outlet juga bisa saling kirim), lalu terjual. Titik merah = barang yang sedang bergerak.</p>
       </div>
-      <svg viewBox="0 0 360 250" className="w-full h-auto block" role="img" aria-label="Diagram: produksi masuk ke Dapur Utama, lalu dikirim ke outlet Putroagung dan Mealhub, kemudian terjual.">
+      <svg viewBox="0 0 360 250" className="w-full max-w-xl mx-auto h-auto block" role="img" aria-label="Diagram: produksi masuk ke Dapur Utama, lalu dikirim ke outlet Putroagung dan Mealhub, kemudian terjual.">
         <defs>
           <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 z" fill="#ffc20e" />
@@ -219,7 +219,7 @@ export function StockMap() {
         {/* kirim ke outlet */}
         <path id="p1" d="M150 112 C 120 140, 80 140, 75 166" className="flow-dash" stroke="#ffc20e" strokeWidth="2" fill="none" markerEnd="url(#arr)" />
         <path id="p2" d="M210 112 C 240 140, 280 140, 285 166" className="flow-dash" stroke="#ffc20e" strokeWidth="2" fill="none" markerEnd="url(#arr)" />
-        <text x="180" y="146" textAnchor="middle" className="fill-white/80" fontSize="10">🚚 Kirim (setelah ACC)</text>
+        <text x="180" y="146" textAnchor="middle" className="fill-white/80" fontSize="10">🚚 Kirim (permintaan di-ACC / kirim langsung)</text>
 
         <circle r="5" fill="#d62718" className="flow-dot">
           <animateMotion dur="2.4s" repeatCount="indefinite" path="M150 112 C 120 140, 80 140, 75 166" />
@@ -239,6 +239,10 @@ export function StockMap() {
         <rect x="220" y="170" width="130" height="48" rx="14" className={box} strokeWidth="2" />
         <text x="285" y="191" textAnchor="middle" fontSize="13" fontWeight="800" fill="#141414">Mealhub</text>
         <text x="285" y="207" textAnchor="middle" fontSize="10" fill="#6b6257">stok outlet</text>
+
+        {/* antar outlet */}
+        <path d="M144 200 L216 200" className="flow-dash" stroke="#ffc20e" strokeWidth="2" fill="none" markerEnd="url(#arr)" markerStart="url(#arr)" />
+        <text x="180" y="192" textAnchor="middle" className="fill-white/80" fontSize="9">antar outlet</text>
 
         <text x="180" y="240" textAnchor="middle" className="fill-white/80" fontSize="10">📝 Terjual / terpakai dihitung dari Sisa Harian (stok −)</text>
       </svg>

@@ -10,7 +10,7 @@ import { ROLE_LABEL, type Role, type Staff } from "@/lib/types";
 
 export default function StafPage() {
   return (
-    <Page title="Staf & Akses" roles={["owner"]} back="/menu/">
+    <Page title="Staf & Akses" roles={["owner"]} back="/">
       <StaffAdmin />
     </Page>
   );

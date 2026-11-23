@@ -9,7 +9,7 @@ import type { Item } from "@/lib/types";
 
 export default function ItemAdminPage() {
   return (
-    <Page title="Item & Minimum" roles={["owner"]} back="/menu/">
+    <Page title="Item & Minimum" roles={["owner"]} back="/">
       <ItemAdmin />
     </Page>
   );

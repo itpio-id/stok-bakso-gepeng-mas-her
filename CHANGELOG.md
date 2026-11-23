@@ -1,5 +1,20 @@
 # Catatan Versi — Stok Bakso Gepeng Mas Her
 
+## v0.4.0 — 23 Nov 2026 — Order Pengirim → Penerima, menu lebih ringkas
+**Perlu migrasi database:** jalankan [`supabase/migrations/003_order_pengirim_penerima.sql`](supabase/migrations/003_order_pengirim_penerima.sql) di Supabase SQL Editor **sebelum** memakai versi ini.
+
+- **Order punya rute jelas: Dari (pengirim) → Ke (penerima).** Ada dua jenis:
+  - **Minta barang**: outlet meminta ke Dapur *atau ke outlet lain* (Putroagung ↔ Mealhub). Alurnya Menunggu ACC → Di-ACC → staf lokasi pengirim mengirim → penerima menekan Diterima.
+  - **Kirim barang**: Dapur (atau outlet) langsung mengirim stok ke outlet tanpa menunggu permintaan. Stok pengirim berkurang saat disimpan, penerima tinggal konfirmasi.
+- Buat Order: kartu rute hitam "Dari → Ke" dan penjelasan siapa melakukan apa. Tiap barang menampilkan stok **Dapur · Putroagung · Mealhub** supaya tahu mintanya ke mana. Kotak kuning muncul bila jumlah melebihi stok pengirim.
+- Daftar & detail order menampilkan rute, jenis, dan keterangan "Anda mengirim / Anda menerima". Tombol menjadi "Kirim dari …" / "Diterima di …". Pesan WA berisi rute.
+- Hak akses: pengiriman dilakukan staf lokasi pengirim (bukan selalu dapur); pengirim baru melihat permintaan setelah di-ACC.
+- Navigasi owner/supervisor: **Beranda · Order · Produksi · Laporan**. Menu "Lainnya" dan "Stok" dihapus (posisi stok ada di Laporan).
+- Beranda: grid Menu hanya berisi fitur yang **tidak ada** di menu atas/bawah (Buat Order, Sisa Harian, Rusak/Retur, Stok Opname, Staf & Akses, Item & Minimum). Ikon Panduan diganti Item & Minimum.
+- **Akun Saya** (khusus owner): Pengaturan nomor WhatsApp **dan email** tujuan ACC, serta tautan Panduan. Halaman Pengaturan terpisah dihapus.
+- Detail order: tombol "Minta ACC via Email" bila email owner diisi.
+- Perbaikan: filter daftar order kadang menampilkan hasil filter sebelumnya (balapan permintaan data).
+
 ## v0.3.1 — 23 Nov 2026 — Form input lebih ringkas
 - Semua form input (Produksi, Buat Order, Sisa Harian, Rusak/Retur/Tester, Stok Opname) memakai tata letak baru:
   - Laptop: daftar barang di kiri (2–3 kolom), panel kanan berisi lokasi/tanggal/catatan, ringkasan seperti struk, dan tombol simpan yang menempel.

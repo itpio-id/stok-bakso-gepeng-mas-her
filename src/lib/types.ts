@@ -15,8 +15,16 @@ export type Minimum = { item_id: number; location_id: string; min_qty: number };
 
 export type OrderStatus = "menunggu" | "disetujui" | "ditolak" | "dikirim" | "diterima" | "dibatalkan";
 
+export type OrderKind = "minta" | "kirim";
+
+export const KIND_LABEL: Record<OrderKind, string> = { minta: "Permintaan", kirim: "Kiriman langsung" };
+
 export type Order = {
   id: number;
+  kind: OrderKind;
+  /** pengirim */
+  from_id: string;
+  /** penerima (outlet) */
   outlet_id: string;
   status: OrderStatus;
   biz_date: string;

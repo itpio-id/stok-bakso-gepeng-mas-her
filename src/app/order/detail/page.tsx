@@ -7,7 +7,7 @@ import { useApp } from "@/lib/app-context";
 import { fmtDate, fmtNum, fmtTime, getParam } from "@/lib/format";
 import { useStock } from "@/lib/hooks";
 import { rpc, supabase } from "@/lib/supabase";
-import { STATUS_LABEL, isBoss, statusTone, type Order, type OrderLine } from "@/lib/types";
+import { KIND_LABEL, STATUS_LABEL, isBoss, statusTone, type Order, type OrderLine } from "@/lib/types";
 
 export default function OrderDetailPage() {
   return (
@@ -30,6 +30,7 @@ function Detail() {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [ownerWa, setOwnerWa] = useState("");
+  const [ownerEmail, setOwnerEmail] = useState("");
   const toast = useToast();
 
   useEffect(() => {
@@ -37,10 +38,13 @@ function Detail() {
     setIsNew(getParam("baru") === "1");
     supabase
       .from("settings")
-      .select("value")
-      .eq("key", "owner_wa")
-      .maybeSingle()
-      .then(({ data }) => setOwnerWa(data?.value || ""));
+      .select("key,value")
+      .in("key", ["owner_wa", "owner_email"])
+      .then(({ data }) => {
+        const m = Object.fromEntries((data || []).map((r: { key: string; value: string }) => [r.key, r.value || ""]));
+        setOwnerWa(m.owner_wa || "");
+        setOwnerEmail(m.owner_email || "");
+      });
   }, []);
 
   useEffect(() => {
@@ -59,7 +63,9 @@ function Detail() {
   const lines = [...(o.order_lines || [])].sort((a, b) => (item(a.item_id)?.sort ?? 0) - (item(b.item_id)?.sort ?? 0));
   const boss = isBoss(me!.role);
   const canAcc = boss && o.status === "menunggu";
-  const canShip = (boss || me!.role === "dapur") && o.status === "disetujui";
+  const from = o.from_id ?? "dapur";
+  const route = `${locName(from)} → ${locName(o.outlet_id)}`;
+  const canShip = (boss || me!.location_id === from) && o.status === "disetujui";
   const canRecv = (boss || (me!.role === "outlet" && me!.location_id === o.outlet_id)) && o.status === "dikirim";
   const canCancel = o.status === "menunggu" && (boss || o.requested_by === me!.id);
   const hasDiff = lines.some((l) => l.qty_recv !== null && l.qty_sent !== null && Number(l.qty_recv) !== Number(l.qty_sent));
@@ -83,7 +89,7 @@ function Detail() {
       if (mode === "acc") await rpc("rpc_order_approve", { p_order: o!.id, p_lines: payload });
       if (mode === "kirim") await rpc("rpc_order_ship", { p_order: o!.id, p_lines: payload });
       if (mode === "terima") await rpc("rpc_order_receive", { p_order: o!.id, p_lines: payload, p_note: note || null });
-      toast.ok(mode === "acc" ? "Order di-ACC. Dapur bisa mengirim." : mode === "kirim" ? "Kiriman tercatat. Stok dapur berkurang." : "Barang diterima. Stok outlet bertambah.");
+      toast.ok(mode === "acc" ? `Order di-ACC. ${locName(from)} bisa mengirim.` : mode === "kirim" ? `Kiriman tercatat. Stok ${locName(from)} berkurang.` : `Barang diterima. Stok ${locName(o!.outlet_id)} bertambah.`);
       setMode(null);
       bump();
     } catch (e) {
@@ -116,10 +122,13 @@ function Detail() {
     }
   }
 
-  function waLink() {
+  function message(bold: boolean) {
+    const b = (t: string) => (bold ? `*${t}*` : t);
     const url = `${location.origin}/order/detail/?id=${o!.id}`;
-    const body = [
-      `*ORDER #${o!.id} – ${locName(o!.outlet_id)}*`,
+    return [
+      b(`PERMINTAAN BARANG #${o!.id}`),
+      `Dari (pengirim): ${locName(from)}`,
+      `Ke (penerima): ${locName(o!.outlet_id)}`,
       `Tanggal: ${fmtDate(o!.biz_date)}`,
       `Diminta oleh: ${o!.requested_by_name}`,
       "",
@@ -128,8 +137,13 @@ function Detail() {
       "",
       `Mohon ACC di sini: ${url}`,
     ].join("\n");
+  }
+  function waLink() {
     const num = ownerWa.replace(/\D/g, "").replace(/^0/, "62");
-    return `https://wa.me/${num}?text=${encodeURIComponent(body)}`;
+    return `https://wa.me/${num}?text=${encodeURIComponent(message(true))}`;
+  }
+  function mailLink() {
+    return `mailto:${ownerEmail}?subject=${encodeURIComponent(`Permintaan barang #${o!.id}: ${route}`)}&body=${encodeURIComponent(message(false))}`;
   }
 
   const col = (l: OrderLine) => {
@@ -142,21 +156,33 @@ function Detail() {
       <Card>
         <div className="flex justify-between items-start gap-2">
           <div>
-            <div className="text-xl font-black">
-              #{o.id} · {locName(o.outlet_id)}
+            <div className="text-sm text-muted">
+              #{o.id} · {KIND_LABEL[o.kind ?? "minta"]} · {fmtDate(o.biz_date)}
             </div>
-            <div className="text-sm text-muted">{fmtDate(o.biz_date)}</div>
           </div>
           <Badge tone={statusTone(o.status)}>{STATUS_LABEL[o.status]}</Badge>
         </div>
+        <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-2xl bg-ink text-white px-4 py-3">
+          <div className="min-w-0">
+            <span className="block text-[11px] uppercase tracking-wide text-white/60 font-bold">Dari · pengirim</span>
+            <span className="block font-black text-gold text-lg leading-tight truncate">{locName(from)}</span>
+          </div>
+          <span className="text-gold text-xl font-black" aria-hidden>
+            →
+          </span>
+          <div className="min-w-0">
+            <span className="block text-[11px] uppercase tracking-wide text-white/60 font-bold">Ke · penerima</span>
+            <span className="block font-black text-gold text-lg leading-tight truncate">{locName(o.outlet_id)}</span>
+          </div>
+        </div>
         <ol className="mt-3 text-sm space-y-1">
-          <li>🧾 Diminta: <b>{o.requested_by_name}</b> · {fmtTime(o.requested_at)}</li>
-          {o.approved_at && (
+          <li>🧾 {o.kind === "kirim" ? "Dibuat & dikirim" : "Diminta"}: <b>{o.requested_by_name}</b> · {fmtTime(o.requested_at)}</li>
+          {o.approved_at && o.kind !== "kirim" && (
             <li>
               {o.status === "ditolak" ? "❌ Ditolak" : "✅ ACC"}: <b>{o.approved_by_name}</b> · {fmtTime(o.approved_at)}
             </li>
           )}
-          {o.shipped_at && <li>🚚 Dikirim: <b>{o.shipped_by_name}</b> · {fmtTime(o.shipped_at)}</li>}
+          {o.shipped_at && o.kind !== "kirim" && <li>🚚 Dikirim: <b>{o.shipped_by_name}</b> · {fmtTime(o.shipped_at)}</li>}
           {o.received_at && <li>📦 Diterima: <b>{o.received_by_name}</b> · {fmtTime(o.received_at)}</li>}
         </ol>
         {o.note && <p className="text-sm mt-2 bg-cream rounded-lg px-3 py-2">📝 {o.note}</p>}
@@ -164,7 +190,12 @@ function Detail() {
         {o.receive_note && <p className="text-sm mt-2">Catatan terima: {o.receive_note}</p>}
       </Card>
 
-      {isNew && o.status === "menunggu" && <Alert tone="green">Order tersimpan. Sekarang kirim WA ke owner untuk minta ACC 👇</Alert>}
+      {isNew && o.status === "menunggu" && <Alert tone="green">Permintaan tersimpan. Sekarang kirim WA ke owner untuk minta ACC 👇</Alert>}
+      {isNew && o.kind === "kirim" && (
+        <Alert tone="green">
+          Kiriman tercatat, stok {locName(from)} sudah berkurang. {locName(o.outlet_id)} tinggal menekan <b>Diterima</b> saat barang datang.
+        </Alert>
+      )}
       {hasDiff && <Alert tone="red">⚠️ Ada selisih antara jumlah dikirim dan diterima (baris merah).</Alert>}
 
       {/* Tabel item */}
@@ -208,7 +239,7 @@ function Detail() {
             {mode === "acc"
               ? "Ubah angka jika ingin mengurangi/menambah. Isi 0 untuk mencoret item."
               : mode === "kirim"
-                ? "Ketik jumlah yang benar-benar dimasukkan ke kiriman. Stok dapur akan berkurang sesuai angka ini."
+                ? `Ketik jumlah yang benar-benar dimasukkan ke kiriman. Stok ${locName(from)} akan berkurang sesuai angka ini.`
                 : "Hitung barang yang datang, ketik jumlah sebenarnya. Kalau beda dengan kiriman akan ditandai merah."}
           </Hint>
           <div className="divide-y divide-line mt-2">
@@ -221,8 +252,8 @@ function Detail() {
                   <div className="flex-1">
                     <div className="font-semibold leading-tight">{item(l.item_id)?.name}</div>
                     <div className="text-xs text-muted">
-                      {mode === "acc" && `Diminta ${fmtNum(Number(l.qty_req))} · stok dapur ${fmtNum(stock[`dapur:${l.item_id}`] ?? 0)}`}
-                      {mode === "kirim" && `ACC ${fmtNum(Number(l.qty_acc ?? 0))} · stok dapur ${fmtNum(stock[`dapur:${l.item_id}`] ?? 0)}`}
+                      {mode === "acc" && `Diminta ${fmtNum(Number(l.qty_req))} · stok ${locName(from)} ${fmtNum(stock[`${from}:${l.item_id}`] ?? 0)}`}
+                      {mode === "kirim" && `ACC ${fmtNum(Number(l.qty_acc ?? 0))} · stok ${locName(from)} ${fmtNum(stock[`${from}:${l.item_id}`] ?? 0)}`}
                       {mode === "terima" && `Dikirim ${fmtNum(Number(l.qty_sent ?? 0))}`}
                     </div>
                   </div>
@@ -267,8 +298,15 @@ function Detail() {
               </Button>
             </a>
           )}
+          {o.status === "menunggu" && ownerEmail && (
+            <a href={mailLink()} className="block">
+              <Button variant="secondary" className="w-full">
+                ✉️ Minta ACC via Email
+              </Button>
+            </a>
+          )}
           {o.status === "menunggu" && !ownerWa && boss && (
-            <Hint>Nomor WA owner belum diisi. Atur di Menu → Pengaturan agar pesan langsung ke owner.</Hint>
+            <Hint>Nomor WA owner belum diisi. Atur di Akun Saya → Pengaturan agar pesan langsung ke owner.</Hint>
           )}
           {canAcc && (
             <div className="grid grid-cols-2 gap-2">
@@ -280,12 +318,12 @@ function Detail() {
           )}
           {canShip && (
             <Button className="w-full" onClick={() => start("kirim")}>
-              🚚 Kirim Sekarang
+              🚚 Kirim dari {locName(from)}
             </Button>
           )}
           {canRecv && (
             <Button className="w-full" onClick={() => start("terima")}>
-              📦 Diterima
+              📦 Diterima di {locName(o.outlet_id)}
             </Button>
           )}
           {canCancel && (

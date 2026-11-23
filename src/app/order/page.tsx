@@ -7,13 +7,13 @@ import { Badge, Empty, Spinner } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
 import { fmtTime, getParam } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
-import { STATUS_LABEL, isBoss, statusTone, type Order } from "@/lib/types";
+import { KIND_LABEL, STATUS_LABEL, statusTone, type Order } from "@/lib/types";
 
 const FILTERS: { key: string; label: string }[] = [
   { key: "aktif", label: "Aktif" },
   { key: "menunggu", label: "Menunggu ACC" },
-  { key: "disetujui", label: "Siap kirim" },
-  { key: "dikirim", label: "Dikirim" },
+  { key: "disetujui", label: "Di-ACC, siap kirim" },
+  { key: "dikirim", label: "Dalam perjalanan" },
   { key: "selesai", label: "Selesai" },
 ];
 
@@ -27,31 +27,33 @@ export default function OrderListPage() {
 
 function List() {
   const { me, version, locName } = useApp();
-  const [f, setF] = useState("aktif");
+  const [f, setF] = useState<string | null>(null);
   const [rows, setRows] = useState<Order[] | null>(null);
 
   useEffect(() => {
-    const p = getParam("f");
-    if (p) setF(p);
+    setF(getParam("f") || "aktif");
   }, []);
 
   useEffect(() => {
+    if (!f) return;
+    let stale = false; // abaikan hasil lama kalau filter sudah diganti
     let q = supabase.from("orders").select("*, order_lines(*)").order("id", { ascending: false }).limit(100);
     if (f === "aktif") q = q.in("status", ["menunggu", "disetujui", "dikirim"]);
     else if (f === "selesai") q = q.in("status", ["diterima", "ditolak", "dibatalkan"]);
     else q = q.eq("status", f);
-    q.then(({ data }) => setRows((data as Order[]) || []));
+    q.then(({ data }) => !stale && setRows((data as Order[]) || []));
+    return () => {
+      stale = true;
+    };
   }, [f, version]);
 
-  const canCreate = me!.role === "outlet" || isBoss(me!.role);
+  const mine = me!.location_id;
 
   return (
     <>
-      {canCreate && (
-        <Link href="/order/baru/" className="block md:inline-block md:px-8 text-center bg-brand text-white font-bold rounded-full min-h-12 leading-[3rem]">
-          + Buat Order Baru
-        </Link>
-      )}
+      <Link href="/order/baru/" className="block md:inline-block md:px-8 text-center bg-brand text-white font-bold rounded-full min-h-12 leading-[3rem]">
+        + {me!.role === "dapur" ? "Kirim Barang ke Outlet" : "Buat Order"}
+      </Link>
       <div className="flex gap-2 overflow-x-auto -mx-4 px-4 pb-1">
         {FILTERS.map((x) => (
           <button
@@ -77,13 +79,17 @@ function List() {
                 </span>
                 <div className="flex-1 min-w-0">
                 <div className="flex justify-between items-center gap-2">
-                  <span className="font-bold">
-                    #{o.id} · {locName(o.outlet_id)}
-                  </span>
+                  <span className="font-bold text-sm text-muted">#{o.id} · {KIND_LABEL[o.kind ?? "minta"]}</span>
                   <Badge tone={statusTone(o.status)}>{STATUS_LABEL[o.status]}</Badge>
                 </div>
+                <div className="font-black leading-tight mt-0.5">
+                  <span className={o.from_id === mine ? "text-brand" : undefined}>{locName(o.from_id ?? "dapur")}</span>
+                  <span className="text-brand mx-1" aria-label="ke">→</span>
+                  <span className={o.outlet_id === mine ? "text-brand" : undefined}>{locName(o.outlet_id)}</span>
+                </div>
                 <div className="text-xs text-muted mt-1">
-                  {o.order_lines?.length || 0} item · oleh {o.requested_by_name} · {fmtTime(o.requested_at)}
+                  {o.order_lines?.length || 0} barang · dibuat {o.requested_by_name} · {fmtTime(o.requested_at)}
+                  {mine && (o.from_id === mine ? " · Anda mengirim" : o.outlet_id === mine ? " · Anda menerima" : "")}
                 </div>
                 {o.order_lines?.some((l) => l.qty_recv !== null && l.qty_sent !== null && Number(l.qty_recv) !== Number(l.qty_sent)) && (
                   <div className="mt-1">

@@ -11,20 +11,20 @@ import { Spinner } from "./ui";
 
 type NavItem = { href: string; label: string; icon: string };
 
-function navFor(role: Role): NavItem[] {
+/** Menu utama (atas di laptop, bawah di HP). Beranda hanya menampilkan menu yang TIDAK ada di sini. */
+export function navFor(role: Role): NavItem[] {
   if (role === "owner" || role === "supervisor")
     return [
       { href: "/", label: "Beranda", icon: "🏠" },
       { href: "/order/", label: "Order", icon: "🧾" },
-      { href: "/stok/", label: "Stok", icon: "📦" },
+      { href: "/produksi/", label: "Produksi", icon: "🍲" },
       { href: "/laporan/", label: "Laporan", icon: "📊" },
-      { href: "/menu/", label: "Lainnya", icon: "☰" },
     ];
   if (role === "dapur")
     return [
       { href: "/", label: "Beranda", icon: "🏠" },
       { href: "/produksi/", label: "Produksi", icon: "🍲" },
-      { href: "/order/", label: "Kirim", icon: "🚚" },
+      { href: "/order/", label: "Order", icon: "🚚" },
       { href: "/stok/", label: "Stok", icon: "📦" },
       { href: "/rusak/", label: "Rusak", icon: "🗑️" },
     ];
@@ -149,7 +149,7 @@ export function Page({
       </main>
 
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-line no-print shadow-[0_-2px_10px_rgba(0,0,0,0.05)]" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-        <div className="max-w-2xl mx-auto grid grid-cols-5">
+        <div className="max-w-2xl mx-auto grid" style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}>
           {nav.map((n) => {
             const active = n.href === "/" ? path === "/" : path?.startsWith(n.href);
             return (
