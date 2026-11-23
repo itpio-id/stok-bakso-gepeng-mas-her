@@ -5,6 +5,8 @@
  * - layar sempit (HP): dropdown
  * - layar lebar (md ke atas): tombol bulat, turun ke baris berikutnya bila tidak muat
  */
+import { SelectArrow } from "./ui";
+
 export function TabSwitch<T extends string>({
   value,
   onChange,
@@ -29,7 +31,7 @@ export function TabSwitch<T extends string>({
         <span className="block text-sm font-semibold mb-1">{label}</span>
         <span className="relative block">
           <select
-            className="w-full min-h-12 appearance-none rounded-2xl bg-white border border-line pl-4 pr-10 font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand"
+            className="w-full min-h-12 appearance-none rounded-2xl bg-white border border-line pl-4 pr-12 font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand"
             value={value}
             onChange={(e) => onChange(e.target.value as T)}
           >
@@ -39,9 +41,7 @@ export function TabSwitch<T extends string>({
               </option>
             ))}
           </select>
-          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden>
-            ▾
-          </span>
+          <SelectArrow />
         </span>
       </label>
       <div className="hidden md:flex flex-wrap gap-2" role="tablist" aria-label={label}>

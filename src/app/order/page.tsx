@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Page } from "@/components/Shell";
-import { Badge, Empty, Spinner } from "@/components/ui";
+import { Badge, Empty, SelectArrow, Spinner } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
 import { fmtTime, getParam } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
@@ -59,7 +59,7 @@ function List() {
           <span className="block text-sm font-semibold mb-1">Tampilkan order</span>
           <span className="relative block">
             <select
-              className="w-full min-h-12 appearance-none rounded-2xl bg-white border border-line pl-4 pr-10 font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand"
+              className="w-full min-h-12 appearance-none rounded-2xl bg-white border border-line pl-4 pr-12 font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand"
               value={f ?? "aktif"}
               onChange={(e) => setF(e.target.value)}
             >
@@ -69,9 +69,7 @@ function List() {
                 </option>
               ))}
             </select>
-            <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted" aria-hidden>
-              ▾
-            </span>
+          <SelectArrow />
           </span>
         </label>
       </div>

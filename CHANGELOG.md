@@ -1,5 +1,8 @@
 # Catatan Versi — Stok Bakso Gepeng Mas Her
 
+## v0.6.2 — 23 Nov 2026 — Panah dropdown lebih jelas
+- Panah di dropdown (filter Order, pilihan tab Laporan, alur kerja di Panduan) diganti panah tebal yang lebih besar dalam lingkaran, supaya jelas terlihat bisa diketuk di HP.
+
 ## v0.6.1 — 23 Nov 2026 — Panduan tanpa hal teknis
 - Panduan owner: bagian "Teknis" (hosting, database, subdomain, backup) dihapus dan diganti **Bantuan** berisi alamat aplikasi dan cara pasang di HP. Petunjuk backup data pindah ke SETUP.md (catatan pengembang).
 

@@ -185,3 +185,14 @@ export function useToast() {
     err: (e: unknown) => setMsg({ text: e instanceof Error ? e.message : String(e), ok: false }),
   };
 }
+
+/** Panah dropdown besar & tebal (mudah terlihat di HP). Taruh di dalam pembungkus `relative` sebuah <select>. */
+export function SelectArrow() {
+  return (
+    <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-cream text-ink grid place-items-center" aria-hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6 9l6 6 6-6" />
+      </svg>
+    </span>
+  );
+}
