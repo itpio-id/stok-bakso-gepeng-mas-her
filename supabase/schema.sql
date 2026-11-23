@@ -52,6 +52,10 @@ create table if not exists staff (
   created_at timestamptz not null default now()
 );
 
+-- Akun terkunci (developer): tidak bisa diubah/dinonaktifkan dari aplikasi oleh siapa pun.
+-- Hanya bisa diubah lewat Supabase SQL Editor.
+alter table staff add column if not exists locked boolean not null default false;
+
 create table if not exists settings (
   key text primary key,
   value text
@@ -436,6 +440,9 @@ begin
   if p_role in ('dapur','outlet') and p_location is null then raise exception 'Staf dapur/outlet wajib punya lokasi'; end if;
   if p_role = 'dapur' then p_location := 'dapur'; end if;
   if p_role in ('owner','supervisor') then p_location := null; end if;
+  if p_id is not null and (select locked from staff where id = p_id) then
+    raise exception 'Akun ini terkunci (developer) dan tidak bisa diubah dari aplikasi';
+  end if;
   if p_id is null then
     insert into staff(email, name, role, location_id, active) values (lower(trim(p_email)), trim(p_name), p_role, p_location, p_active) returning id into rid;
   else

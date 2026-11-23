@@ -112,13 +112,18 @@ function StaffAdmin() {
             <li key={s.id}>
               <button
                 className={`w-full text-left rounded-2xl bg-white border border-line p-3 ${s.active ? "" : "opacity-50"}`}
-                onClick={() => setForm({ id: s.id, email: s.email, name: s.name, role: s.role, location_id: s.location_id || "putroagung", active: s.active })}
+                onClick={() =>
+                  s.locked
+                    ? toast.err(new Error("Akun developer terkunci, tidak bisa diubah atau dinonaktifkan."))
+                    : setForm({ id: s.id, email: s.email, name: s.name, role: s.role, location_id: s.location_id || "putroagung", active: s.active })
+                }
               >
                 <div className="flex justify-between gap-2">
                   <b>{s.name}</b>
                   <span className="flex gap-1">
                     <Badge tone={s.role === "owner" ? "red" : s.role === "supervisor" ? "yellow" : "gray"}>{ROLE_LABEL[s.role]}</Badge>
                     {!s.active && <Badge>Nonaktif</Badge>}
+                    {s.locked && <Badge tone="blue">🔒 Terkunci</Badge>}
                   </span>
                 </div>
                 <div className="text-xs text-muted">

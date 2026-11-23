@@ -1,5 +1,11 @@
 # Catatan Versi — Stok Bakso Gepeng Mas Her
 
+## v0.1.1 — 23 Nov 2026
+- Akun developer (jasawebcustom@gmail.com) dengan akses penuh (owner) dan **terkunci**: tidak bisa diubah, diturunkan, atau dinonaktifkan dari aplikasi oleh siapa pun. Hanya bisa diubah lewat Supabase SQL Editor.
+- Halaman Staf menampilkan tanda 🔒 Terkunci.
+- Pesan error yang lebih jelas untuk Gmail/nama item yang sudah terdaftar.
+- Migrasi: `supabase/migrations/002_akun_developer_terkunci.sql`.
+
 ## v0.1.0 — 23 Nov 2026 (versi pertama)
 - Login Google, akses berdasarkan Gmail yang didaftarkan owner (Owner, Supervisor, Staf Dapur, Staf Outlet).
 - 3 lokasi: Dapur Utama, Putroagung, Mealhub. 19 item + batas minimum dari dashboard lama.

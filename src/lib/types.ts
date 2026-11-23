@@ -66,6 +66,7 @@ export type Staff = {
   role: Role;
   location_id: string | null;
   active: boolean;
+  locked: boolean;
   last_login: string | null;
 };
 

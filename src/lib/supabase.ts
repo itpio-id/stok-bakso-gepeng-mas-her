@@ -18,6 +18,8 @@ export async function rpc<T = unknown>(fn: string, args: Record<string, unknown>
 
 export function cleanError(msg: string) {
   if (/Failed to fetch|NetworkError/i.test(msg)) return "Tidak ada koneksi internet. Coba lagi.";
+  if (/staff_email_key/.test(msg)) return "Gmail ini sudah terdaftar.";
+  if (/items_name_key/.test(msg)) return "Nama item sudah ada.";
   if (/JWT|expired/i.test(msg)) return "Sesi login habis. Silakan login ulang.";
   return msg;
 }
