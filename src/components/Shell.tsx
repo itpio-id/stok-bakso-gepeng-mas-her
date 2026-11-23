@@ -41,11 +41,14 @@ export function Page({
   title,
   roles,
   back,
+  wide,
   children,
 }: {
   title: string;
   roles?: Role[];
   back?: string;
+  /** Lebar penuh (beranda, stok, laporan). Default: lebar form yang nyaman dibaca. */
+  wide?: boolean;
   children: React.ReactNode;
 }) {
   const { ready, me, session, notRegistered, signOut } = useApp();
@@ -89,18 +92,42 @@ export function Page({
   const nav = navFor(me.role);
 
   return (
-    <div className="min-h-dvh pb-24">
+    <div className="min-h-dvh pb-24 md:pb-10">
       <header className="sticky top-0 z-30 bg-ink text-white no-print">
-        <div className="max-w-2xl mx-auto flex items-center gap-3 px-4 h-14">
+        <div className="max-w-6xl mx-auto flex items-center gap-3 px-4 h-14 md:h-16">
           {back ? (
-            <button onClick={() => (history.length > 1 ? router.back() : router.push(back))} className="text-2xl -ml-1 px-1" aria-label="Kembali">
+            <button onClick={() => (history.length > 1 ? router.back() : router.push(back))} className="text-2xl -ml-1 px-1 md:hidden" aria-label="Kembali">
               ‹
             </button>
           ) : (
-            <Logo size={34} />
+            <Link href="/" className="md:hidden">
+              <Logo size={34} />
+            </Link>
           )}
-          <h1 className="font-bold text-lg truncate flex-1">{title}</h1>
-          <Link href="/akun/" className="text-right leading-tight">
+          <Link href="/" className="hidden md:flex items-center gap-2 shrink-0">
+            <Logo size={40} />
+            <span className="font-black leading-tight text-gold">
+              Stok
+              <span className="block text-xs font-semibold text-white/80">Bakso Gepeng Mas Her</span>
+            </span>
+          </Link>
+          <h1 className="font-bold text-lg truncate flex-1 md:hidden">{title}</h1>
+          {/* Menu horizontal untuk layar lebar */}
+          <nav className="hidden md:flex flex-1 justify-center gap-1">
+            {nav.map((n) => {
+              const active = n.href === "/" ? path === "/" : path?.startsWith(n.href);
+              return (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  className={`px-3 py-1.5 rounded-full text-sm font-semibold transition ${active ? "bg-brand text-white" : "text-white/80 hover:text-white hover:bg-white/10"}`}
+                >
+                  {n.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <Link href="/akun/" className="text-right leading-tight md:bg-white/10 md:rounded-full md:px-4 md:py-1">
             <span className="block text-sm font-semibold text-gold">{me.name}</span>
             <span className="block text-[11px] text-white/70">{ROLE_LABEL[me.role]}</span>
           </Link>
@@ -108,17 +135,26 @@ export function Page({
         <div className="h-1 bg-brand" />
       </header>
 
-      <main className="max-w-2xl mx-auto px-4 py-4 space-y-4">
+      <main className={`${wide ? "max-w-6xl" : "max-w-3xl"} mx-auto px-4 py-4 md:py-6 space-y-4`}>
+        {/* Judul halaman (layar lebar) */}
+        <div className="hidden md:flex items-center gap-3 no-print">
+          {back && (
+            <button onClick={() => (history.length > 1 ? router.back() : router.push(back))} className="w-9 h-9 rounded-full bg-white border border-line text-xl" aria-label="Kembali">
+              ‹
+            </button>
+          )}
+          <h1 className="text-2xl font-black">{title}</h1>
+        </div>
         {allowed ? children : <p className="text-center py-10">Halaman ini tidak tersedia untuk peran Anda.</p>}
       </main>
 
-      <nav className="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-line no-print" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-line no-print shadow-[0_-2px_10px_rgba(0,0,0,0.05)]" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         <div className="max-w-2xl mx-auto grid grid-cols-5">
           {nav.map((n) => {
             const active = n.href === "/" ? path === "/" : path?.startsWith(n.href);
             return (
               <Link key={n.href} href={n.href} className={`flex flex-col items-center py-2 text-xs ${active ? "text-brand font-bold" : "text-muted"}`}>
-                <span className="text-xl" aria-hidden>
+                <span className={`text-xl w-10 h-7 grid place-items-center rounded-full ${active ? "bg-cream" : ""}`} aria-hidden>
                   {n.icon}
                 </span>
                 {n.label}

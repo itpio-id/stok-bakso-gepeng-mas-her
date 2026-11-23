@@ -1,5 +1,13 @@
 # Catatan Versi — Stok Bakso Gepeng Mas Her
 
+## v0.2.0 — 23 Nov 2026 — Tata letak baru (warna tetap)
+- Susunan tampilan mengikuti pola aplikasi kasir modern (referensi struktur: kasirpintar.co.id), warna hitam/merah/kuning/krem tidak diubah.
+- Beranda: kartu sapaan + ringkasan angka (order menunggu, siap kirim, dalam perjalanan, stok menipis, belum lapor), grid menu ikon 4 kolom dengan badge jumlah, kartu stok menipis.
+- Layar lebar (laptop/tablet): menu horizontal di header, judul halaman, konten lebih lebar; menu bawah hanya di HP.
+- Kartu fitur (ikon dalam kotak lembut, judul, deskripsi, "Buka →"), tombol berbentuk pil, daftar order jadi kartu grid.
+- Perbaikan: elemen <p> bersarang di kolom tanggal (hydration error).
+- Mode demo khusus development (`/?demo=owner|dapur|outlet`) untuk cek tampilan tanpa login; tidak aktif di versi online.
+
 ## v0.1.2 — 23 Nov 2026
 - Halaman publik `/privasi/` (Kebijakan Privasi), syarat publish login Google; tautan di halaman masuk.
 - Google Cloud project `baksogepengmasher`: branding, domain itpio.id, status In production, OAuth client "Stok Mas Her Web".

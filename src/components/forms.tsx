@@ -99,10 +99,10 @@ export function BizDate({ value, onChange }: { value: string; onChange: (v: stri
   const { me } = useApp();
   if (me?.role !== "owner")
     return (
-      <p className="text-sm">
+      <div className="text-sm">
         Tanggal: <b>{fmtDate(value || me!.today)}</b>
         <Hint>Tanggal terisi otomatis (hari berganti jam 04.00 pagi).</Hint>
-      </p>
+      </div>
     );
   return (
     <Field label="Tanggal" hint="Otomatis hari ini. Owner boleh mengganti untuk input yang terlewat.">

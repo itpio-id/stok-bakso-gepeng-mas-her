@@ -19,7 +19,7 @@ const FILTERS: { key: string; label: string }[] = [
 
 export default function OrderListPage() {
   return (
-    <Page title="Order">
+    <Page title="Order" wide>
       <List />
     </Page>
   );
@@ -48,7 +48,7 @@ function List() {
   return (
     <>
       {canCreate && (
-        <Link href="/order/baru/" className="block text-center bg-brand text-white font-bold rounded-xl min-h-12 leading-[3rem]">
+        <Link href="/order/baru/" className="block md:inline-block md:px-8 text-center bg-brand text-white font-bold rounded-full min-h-12 leading-[3rem]">
           + Buat Order Baru
         </Link>
       )}
@@ -68,10 +68,14 @@ function List() {
       ) : rows.length === 0 ? (
         <Empty>Tidak ada order.</Empty>
       ) : (
-        <ul className="space-y-2">
+        <ul className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
           {rows.map((o) => (
             <li key={o.id}>
-              <Link href={`/order/detail/?id=${o.id}`} className="block rounded-2xl bg-white border border-line p-3 active:bg-cream">
+              <Link href={`/order/detail/?id=${o.id}`} className="flex gap-3 h-full rounded-2xl bg-white border border-line p-3 shadow-sm hover:shadow-md active:bg-cream transition">
+                <span className="w-11 h-11 shrink-0 rounded-xl bg-cream grid place-items-center text-xl" aria-hidden>
+                  {o.status === "menunggu" ? "⏳" : o.status === "disetujui" ? "✅" : o.status === "dikirim" ? "🚚" : o.status === "diterima" ? "📦" : "✖️"}
+                </span>
+                <div className="flex-1 min-w-0">
                 <div className="flex justify-between items-center gap-2">
                   <span className="font-bold">
                     #{o.id} · {locName(o.outlet_id)}
@@ -86,6 +90,7 @@ function List() {
                     <Badge tone="red">Ada selisih kiriman</Badge>
                   </div>
                 )}
+                </div>
               </Link>
             </li>
           ))}

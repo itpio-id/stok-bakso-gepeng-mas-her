@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { configured, rpc, supabase } from "./supabase";
+import { demoData, demoRole } from "./demo";
 import type { Item, Location, Me, Minimum } from "./types";
 
 type Ctx = {
@@ -49,6 +50,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // Auth
   useEffect(() => {
+    const dr = demoRole();
+    if (dr) {
+      const d = demoData(dr);
+      setSession(d.session);
+      setMe(d.me);
+      setLocations(d.locations);
+      setAllItems(d.items);
+      setMinimums(d.minimums);
+      setReady(true);
+      return;
+    }
     if (!configured) {
       setReady(true);
       return;
@@ -60,7 +72,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // Profil staf
   useEffect(() => {
-    if (!configured) return;
+    if (!configured || demoRole()) return;
     let cancelled = false;
     (async () => {
       if (!session) {

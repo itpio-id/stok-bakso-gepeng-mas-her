@@ -5,7 +5,7 @@ import { StockTable } from "@/components/StockTable";
 
 export default function StokPage() {
   return (
-    <Page title="Stok Terkini">
+    <Page title="Stok Terkini" wide>
       <StockTable />
     </Page>
   );

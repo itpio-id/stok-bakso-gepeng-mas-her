@@ -22,7 +22,7 @@ type TabId = (typeof TABS)[number]["id"];
 
 export default function LaporanPage() {
   return (
-    <Page title="Laporan" roles={["owner", "supervisor"]}>
+    <Page title="Laporan" roles={["owner", "supervisor"]} wide>
       <Reports />
     </Page>
   );
