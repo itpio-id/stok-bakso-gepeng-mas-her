@@ -54,7 +54,243 @@ table.report th.num {
   white-space: nowrap;
 }
 
+/* ---------- Dokumen laporan (gaya kartu stok, hitam-putih) ---------- */
+.doc {
+  background: #fff;
+  color: #000;
+  padding: 22px 14px 16px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.doc-head {
+  text-align: center;
+  padding-bottom: 10px;
+  border-bottom: 3px double #000;
+}
+.doc-title {
+  font-size: 22px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+.doc-sub {
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.doc-addr {
+  font-size: 11px;
+  margin-top: 2px;
+}
+.doc-meta {
+  margin: 12px 0 14px;
+  font-size: 12px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2px 28px;
+}
+.doc-meta-item {
+  display: grid;
+  grid-template-columns: 118px 10px 1fr;
+}
+.doc-meta-item .v {
+  font-weight: 700;
+}
+@media (min-width: 640px) {
+  .doc-meta {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.doc.exporting .doc-meta {
+  grid-template-columns: 1fr 1fr;
+}
+@media (min-width: 640px) {
+  .doc {
+    padding: 32px 28px 20px;
+  }
+}
+/* tabel lebar bisa digeser di HP, judul & kop tetap utuh */
+.doc-body {
+  overflow-x: auto;
+}
+/* saat disimpan sebagai gambar: lebar tetap seperti kertas A4 */
+.doc.exporting {
+  width: max(800px, calc(var(--doc-min, 0px) + 56px));
+  padding: 32px 28px 20px;
+}
+.doc.exporting .doc-body {
+  overflow: visible;
+}
+.doc-body > * + * {
+  margin-top: 14px;
+}
+.doc-section {
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+table.doc-table {
+  width: 100%;
+  min-width: var(--doc-min, 0px);
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+table.doc-table th,
+table.doc-table td {
+  border: 1px solid #000;
+  padding: 6px 8px;
+  vertical-align: top;
+  text-align: left;
+}
+table.doc-table th {
+  font-weight: 700;
+  text-align: center;
+  vertical-align: middle;
+}
+table.doc-table .c,
+table.doc-table .num {
+  text-align: center;
+  white-space: nowrap;
+}
+table.doc-table td.no {
+  text-align: center;
+  width: 1%;
+}
+table.doc-table tr.group td {
+  font-weight: 700;
+  background: #efefef;
+}
+table.doc-table tr.total td {
+  font-weight: 800;
+  border-top: 2px solid #000;
+}
+table.doc-table .sm {
+  font-size: 11px;
+}
+table.doc-table td.empty {
+  text-align: center;
+  padding: 18px 8px;
+  font-style: italic;
+}
+/* penanda (stok di bawah minimum, minus, selisih): merah di layar, hitam saat cetak/gambar */
+.doc .flag {
+  color: var(--color-brand);
+  font-weight: 800;
+}
+.doc.bw .flag {
+  color: #000;
+}
+.doc-notes {
+  margin-top: 10px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.doc-sign {
+  margin-top: 26px;
+  font-size: 12px;
+}
+.doc-place {
+  text-align: right;
+  margin-bottom: 4px;
+}
+.doc-sign-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  gap: 12px;
+}
+.doc-signline {
+  margin-top: 56px;
+}
+.doc-foot {
+  margin-top: 22px;
+  padding-top: 6px;
+  border-top: 1px solid #000;
+  font-size: 10px;
+  text-align: center;
+}
+
+/* ---------- Animasi flowchart (Panduan) ---------- */
+.flow-in {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.flow-in.is-in {
+  animation: flow-in 0.45s ease-out forwards;
+}
+@keyframes flow-in {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.flow-ping {
+  animation: flow-ping 1.6s ease-out infinite;
+}
+@keyframes flow-ping {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+.flow-runner {
+  top: 0;
+  animation: flow-run 1.6s ease-in-out infinite;
+}
+@keyframes flow-run {
+  0% {
+    top: -10px;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+.flow-dash {
+  stroke-dasharray: 5 6;
+  animation: flow-dash 1s linear infinite;
+}
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -11;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-in,
+  .flow-in.is-in {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+  .flow-ping,
+  .flow-runner,
+  .flow-dot {
+    display: none;
+  }
+  .flow-dash {
+    animation: none;
+  }
+}
+
 @media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
   .no-print {
     display: none !important;
   }
@@ -65,8 +301,38 @@ table.report th.num {
     max-width: none !important;
     padding: 0 !important;
   }
+  .doc-wrap {
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+  }
   .print-area {
     border: none !important;
     box-shadow: none !important;
+  }
+  .doc {
+    padding: 0 !important;
+  }
+  .doc-body {
+    overflow: visible !important;
+  }
+  .doc-meta {
+    grid-template-columns: 1fr 1fr !important;
+  }
+  table.doc-table {
+    min-width: 0 !important;
+  }
+  .doc .flag {
+    color: #000 !important;
+  }
+  table.doc-table tr {
+    break-inside: avoid;
+  }
+  table.doc-table thead {
+    display: table-header-group;
+  }
+  .doc-sign {
+    break-inside: avoid;
   }
 }

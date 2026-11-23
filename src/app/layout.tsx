@@ -19,8 +19,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id">
-      <body className="antialiased">
+    <html lang="id" suppressHydrationWarning>
+      {/* suppressHydrationWarning: ekstensi browser (mis. pengelola password/terjemahan) menambah atribut di <body> sebelum React aktif */}
+      <body className="antialiased" suppressHydrationWarning>
         <AppProvider>{children}</AppProvider>
         <SwRegister />
       </body>

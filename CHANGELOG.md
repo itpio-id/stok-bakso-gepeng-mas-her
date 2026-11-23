@@ -1,5 +1,13 @@
 # Catatan Versi — Stok Bakso Gepeng Mas Her
 
+## v0.3.0 — 23 Nov 2026 — Flowchart Panduan & laporan gaya dokumen
+- Panduan: bagian baru **Alur kerja bergambar**: peta alur barang (Dapur → Putroagung/Mealhub) dengan titik bergerak, dan 5 flowchart beranimasi (Order, Harian Outlet, Dapur, Opname, Akses Staf). Langkah menyala bergantian, bisa dijeda/diketuk, warna per peran, efek ke stok (+/−), cabang "Ditolak". Animasi berhenti saat tidak terlihat dan mengikuti pengaturan "kurangi gerakan".
+- Laporan: tampilan dokumen resmi seperti kartu stok cetak. Ada judul besar di tengah, kop usaha dengan garis ganda, info periode/lokasi/dicetak/oleh, tabel bergaris penuh dengan kolom No, baris JUMLAH, dan kolom tanda tangan (Dibuat/Diperiksa/Mengetahui).
+- **Kartu Stok Barang** baru: pilih 1 lokasi + 1 barang di tab Mutasi untuk melihat saldo awal, masuk, keluar, saldo berjalan, dan saldo akhir.
+- Simpan Gambar & Simpan PDF sekarang **hitam-putih**. Gambar dibuat selebar kertas A4 walau dari HP; PDF A4 dengan header tabel berulang tiap halaman.
+- Laporan mengambil semua baris (tidak terpotong batas 1.000 baris Supabase) untuk kartu stok, pengiriman, pemakaian, selisih.
+- Perbaikan: peringatan hydration karena ekstensi browser menambah atribut di `<body>` (mis. `data-atm-ext-installed`).
+
 ## v0.2.0 — 23 Nov 2026 — Tata letak baru (warna tetap)
 - Susunan tampilan mengikuti pola aplikasi kasir modern (referensi struktur: kasirpintar.co.id), warna hitam/merah/kuning/krem tidak diubah.
 - Beranda: kartu sapaan + ringkasan angka (order menunggu, siap kirim, dalam perjalanan, stok menipis, belum lapor), grid menu ikon 4 kolom dengan badge jumlah, kartu stok menipis.

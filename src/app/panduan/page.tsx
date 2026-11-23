@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { Flowchart, StockMap, type FlowStep } from "@/components/Flowchart";
 import { Page } from "@/components/Shell";
 
 export default function PanduanPage() {
@@ -8,6 +10,10 @@ export default function PanduanPage() {
       <p className="text-sm text-muted">
         Halaman ini hanya bisa dilihat Owner. Pakai bagian 1 untuk melatih staf baru.
       </p>
+
+      <H>Alur kerja bergambar</H>
+      <StockMap />
+      <Workflows />
 
       <H>1. Cara pakai per peran</H>
 
@@ -175,5 +181,105 @@ function Steps({ items }: { items: React.ReactNode[] }) {
         <li key={i}>{it}</li>
       ))}
     </ol>
+  );
+}
+
+/* ---------------- Alur kerja (flowchart) ---------------- */
+const FLOWS: { id: string; label: string; title: string; sub: string; steps: FlowStep[] }[] = [
+  {
+    id: "order",
+    label: "🧾 Order",
+    title: "Alur order outlet → dapur",
+    sub: "Dari permintaan barang sampai barang diterima di outlet",
+    steps: [
+      { lane: "outlet", icon: "🧾", title: "Buat order", desc: <>Beranda → <i>Buat Order</i> → isi jumlah per item → <i>Kirim Order</i>.</>, effect: { text: "Status: Menunggu ACC", tone: "info" } },
+      { lane: "outlet", icon: "💬", title: "Minta ACC lewat WhatsApp", desc: <>Tekan <b>Minta ACC via WhatsApp</b>. Pesan berisi rincian + link order terkirim ke owner.</> },
+      {
+        lane: "boss",
+        icon: "✅",
+        title: "Periksa & ACC",
+        desc: <>Buka link → periksa jumlah (boleh diubah) → <b>ACC</b>.</>,
+        effect: { text: "Status: Di-ACC", tone: "info" },
+        branch: { label: "Ditolak", text: "Isi alasan. Order selesai, outlet melihat alasannya. Stok tidak berubah." },
+      },
+      { lane: "dapur", icon: "🚚", title: "Kirim barang", desc: <>Menu <b>Kirim</b> → buka order → ketik jumlah yang benar-benar dimasukkan → <b>Kirim</b>.</>, effect: { text: "Stok dapur −", tone: "minus" } },
+      { lane: "outlet", icon: "📦", title: "Terima & hitung", desc: <>Buka order → <b>Diterima</b> → ketik jumlah yang datang.</>, effect: { text: "Stok outlet +", tone: "plus" } },
+      { lane: "sistem", icon: "⚖️", title: "Cek selisih otomatis", desc: <>Kalau jumlah terima ≠ kirim, baris jadi merah dan masuk <b>Laporan → Selisih</b>.</> },
+    ],
+  },
+  {
+    id: "harian",
+    label: "🏪 Harian Outlet",
+    title: "Satu hari di outlet",
+    sub: "Rutinitas staf outlet dari buka sampai tutup",
+    steps: [
+      { lane: "outlet", icon: "🔓", title: "Buka outlet", desc: <>Cek Beranda: ada order <i>Dalam perjalanan</i>? Siapkan untuk diterima.</> },
+      { lane: "outlet", icon: "📦", title: "Terima kiriman", desc: <>Hitung barang yang datang lalu konfirmasi <b>Diterima</b>.</>, effect: { text: "Stok outlet +", tone: "plus" } },
+      { lane: "outlet", icon: "🗑️", title: "Catat rusak / tester / retur", desc: <>Kapan saja ada barang basi, dicoba, atau dikembalikan: menu <b>Rusak</b>.</>, effect: { text: "Stok outlet −", tone: "minus" } },
+      { lane: "outlet", icon: "📝", title: "Tutup: isi Sisa Harian", desc: <>Hitung sisa fisik semua item (habis = 0) → <b>Simpan</b>. Paling lambat jam <b>04.00</b>.</> },
+      { lane: "sistem", icon: "📊", title: "Pemakaian dihitung otomatis", desc: <>Stok sistem − sisa fisik = barang terpakai/terjual hari itu. Muncul di <b>Laporan → Pemakaian</b>.</>, effect: { text: "Stok = sisa fisik", tone: "info" } },
+    ],
+  },
+  {
+    id: "dapur",
+    label: "🍲 Dapur",
+    title: "Alur kerja dapur",
+    sub: "Produksi dan pengiriman ke outlet",
+    steps: [
+      { lane: "dapur", icon: "🍲", title: "Catat produksi", desc: <>Setiap selesai masak: <b>Produksi</b> → isi jumlah → <b>Simpan</b>.</>, effect: { text: "Stok dapur +", tone: "plus" } },
+      { lane: "sistem", icon: "🔔", title: "Pantau stok minimum", desc: <>Item di bawah batas minimum tampil <b className="text-brand">merah</b> di Beranda. Jadi patokan produksi berikutnya.</> },
+      { lane: "boss", icon: "✅", title: "Tunggu order di-ACC", desc: <>Order yang belum di-ACC tidak muncul di menu Kirim.</> },
+      { lane: "dapur", icon: "🚚", title: "Kirim ke outlet", desc: <>Ketik jumlah yang benar-benar dikirim → <b>Kirim</b>.</>, effect: { text: "Stok dapur −", tone: "minus" } },
+      { lane: "dapur", icon: "🗑️", title: "Barang rusak di dapur", desc: <>Catat di menu <b>Rusak</b> supaya stok tetap cocok.</>, effect: { text: "Stok dapur −", tone: "minus" } },
+    ],
+  },
+  {
+    id: "opname",
+    label: "🔍 Opname",
+    title: "Koreksi stok (stok opname)",
+    sub: "Angka stok tidak bisa diketik langsung, semua lewat opname",
+    steps: [
+      { lane: "boss", icon: "🔍", title: "Hitung fisik", desc: <>Hitung semua barang di satu lokasi (Dapur / Putroagung / Mealhub).</> },
+      { lane: "boss", icon: "⌨️", title: "Isi Stok Opname", desc: <>Menu <b>Opname</b> → pilih lokasi → ketik jumlah fisik. Stok sistem tampil sebagai pembanding.</> },
+      { lane: "boss", icon: "✍️", title: "Isi alasan selisih", desc: <>Wajib diisi bila fisik ≠ sistem, mis. “salah hitung kemarin”.</> },
+      { lane: "sistem", icon: "⚖️", title: "Stok dikoreksi & dicatat", desc: <>Stok menjadi sama dengan fisik. Nama, jam, dan alasan tersimpan di <b>Laporan → Opname</b>.</>, effect: { text: "Stok = fisik", tone: "info" } },
+    ],
+  },
+  {
+    id: "akses",
+    label: "👥 Akses Staf",
+    title: "Staf baru sampai bisa masuk",
+    sub: "Tanpa password, cukup Gmail",
+    steps: [
+      { lane: "boss", icon: "👥", title: "Owner daftarkan Gmail", desc: <>Menu → <b>Staf & Akses</b> → <i>+ Tambah Staf</i> → isi Gmail, nama, peran, outlet.</> },
+      { lane: "outlet", icon: "📱", title: "Staf buka aplikasi", desc: <>Buka <b>baksogepeng.itpio.id</b> → <i>Masuk dengan Google</i> → pilih Gmail yang didaftarkan.</> },
+      { lane: "sistem", icon: "🛡️", title: "Menu sesuai peran", desc: <>Outlet hanya melihat outletnya, dapur hanya dapur. Owner & supervisor melihat semua.</> },
+      { lane: "boss", icon: "🚫", title: "Staf keluar kerja", desc: <>Hilangkan centang <b>Aktif</b>. Langsung tidak bisa masuk, riwayat input tetap aman.</> },
+    ],
+  },
+];
+
+function Workflows() {
+  const [id, setId] = useState(FLOWS[0].id);
+  const f = FLOWS.find((x) => x.id === id)!;
+  return (
+    <>
+      <div className="flex gap-2 overflow-x-auto -mx-4 px-4 pb-1" role="tablist" aria-label="Pilih alur kerja">
+        {FLOWS.map((x) => (
+          <button
+            key={x.id}
+            role="tab"
+            aria-selected={x.id === id}
+            onClick={() => setId(x.id)}
+            className={`whitespace-nowrap min-h-11 px-4 rounded-full text-sm font-semibold border cursor-pointer transition-colors ${
+              x.id === id ? "bg-brand text-white border-brand" : "bg-white border-line hover:bg-cream"
+            }`}
+          >
+            {x.label}
+          </button>
+        ))}
+      </div>
+      <Flowchart key={f.id} title={f.title} sub={f.sub} steps={f.steps} />
+    </>
   );
 }
