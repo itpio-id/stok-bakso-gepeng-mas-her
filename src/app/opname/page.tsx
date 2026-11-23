@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { BizDate, LocationSelect } from "@/components/forms";
+import { BizDate, FormLayout, ItemQtyList, LocationSelect, Summary } from "@/components/forms";
 import { Page } from "@/components/Shell";
-import { Alert, Button, Field, Hint, inputCls, useToast } from "@/components/ui";
+import { Alert, Button, Field, inputCls, useToast } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
 import { fmtNum } from "@/lib/format";
 import { useStock } from "@/lib/hooks";
@@ -11,15 +11,15 @@ import { rpc } from "@/lib/supabase";
 
 export default function OpnamePage() {
   return (
-    <Page title="Stok Opname" roles={["owner", "supervisor"]}>
+    <Page title="Stok Opname" roles={["owner", "supervisor"]} wide>
       <Form />
     </Page>
   );
 }
 
 function Form() {
-  const { me, items, bump } = useApp();
-  const { stock } = useStock();
+  const { me, items, bump, locName } = useApp();
+  const { stock, loaded } = useStock();
   const [loc, setLoc] = useState("dapur");
   const [date, setDate] = useState(me!.today);
   const [q, setQ] = useState<Record<number, string>>({});
@@ -57,58 +57,76 @@ function Form() {
     }
   }
 
+  const diff = (id: number) => Number(String(q[id]).replace(",", ".")) - sys(id);
+
   return (
     <>
-      <p className="text-sm text-muted">
-        Hitung fisik barang, ketik jumlah sebenarnya. Selisih dengan stok sistem otomatis jadi koreksi (tercatat nama & alasan). Item yang tidak dihitung biarkan kosong.
-      </p>
-      <Alert tone="yellow">Hari pertama pakai aplikasi: lakukan opname di ketiga lokasi untuk mengisi stok awal.</Alert>
-      <LocationSelect value={loc} onChange={(v) => { setLoc(v); setQ({}); setReason({}); }} />
-      <BizDate value={date} onChange={setDate} />
-      <div className="divide-y divide-line rounded-2xl bg-white border border-line">
-        {items.map((it) => {
-          const has = q[it.id] !== undefined && q[it.id] !== "";
-          const d = has ? Number(q[it.id]) - sys(it.id) : 0;
-          return (
-            <div key={it.id} className={`px-4 py-2 ${has && d !== 0 ? "bg-yellow-50" : ""}`}>
-              <div className="flex items-center gap-3">
-                <div className="flex-1">
-                  <div className="font-semibold leading-tight">{it.name}</div>
-                  <div className="text-xs text-muted">
-                    Sistem: {fmtNum(sys(it.id))} {it.unit}
-                    {has && d !== 0 && <b className={d < 0 ? "text-brand" : "text-green-700"}> · selisih {d > 0 ? "+" : ""}{fmtNum(d)}</b>}
-                  </div>
-                </div>
+      <FormLayout
+        top={
+          <>
+            <p className="text-sm text-muted">
+              Hitung fisik barang, ketik jumlah sebenarnya. Selisih dengan stok sistem otomatis jadi koreksi (tercatat nama & alasan). Barang yang tidak dihitung biarkan kosong.
+            </p>
+            <Alert tone="yellow">Hari pertama pakai aplikasi: lakukan opname di ketiga lokasi untuk mengisi stok awal.</Alert>
+            <LocationSelect value={loc} onChange={(v) => { setLoc(v); setQ({}); setReason({}); }} />
+            <BizDate value={date} onChange={setDate} />
+          </>
+        }
+        items={
+          <ItemQtyList
+            value={q}
+            onChange={setQ}
+            placeholder="fisik"
+            hint={`Ketik jumlah fisik di ${locName(loc)}. Kotak kuning = ada selisih, wajib isi alasan.`}
+            info={(it) =>
+              !loaded ? (
+                "Memuat stok…"
+              ) : (
+                <>
+                  Sistem <b className="text-ink">{fmtNum(sys(it.id))}</b>
+                  {diffs.includes(it) && (
+                    <b className={diff(it.id) < 0 ? "text-brand" : "text-green-700"}>
+                      {" "}· selisih {diff(it.id) > 0 ? "+" : ""}
+                      {fmtNum(diff(it.id))}
+                    </b>
+                  )}
+                </>
+              )
+            }
+            tone={(it) => (diffs.includes(it) ? "yellow" : undefined)}
+            below={(it) =>
+              diffs.includes(it) ? (
                 <input
-                  type="number"
-                  inputMode="decimal"
-                  min={0}
-                  className="w-24 min-h-11 rounded-lg border border-line px-2 text-right text-lg"
-                  placeholder="fisik"
-                  value={q[it.id] ?? ""}
-                  onChange={(e) => setQ({ ...q, [it.id]: e.target.value })}
-                />
-                <span className="w-8 text-xs text-muted">{it.unit}</span>
-              </div>
-              {has && d !== 0 && (
-                <input
-                  className="mt-2 w-full min-h-10 rounded-lg border border-line px-2 text-sm"
-                  placeholder="Alasan selisih, mis. salah hitung kemarin"
+                  className="mt-2 w-full min-h-10 rounded-lg border border-line bg-white px-2 text-sm"
+                  placeholder="Alasan selisih"
+                  aria-label={`Alasan selisih ${it.name}`}
                   value={reason[it.id] ?? ""}
                   onChange={(e) => setReason({ ...reason, [it.id]: e.target.value })}
                 />
-              )}
-            </div>
-          );
-        })}
-      </div>
-      <Field label="Catatan umum" hint="Contoh: opname awal mulai pakai aplikasi. Dipakai sebagai alasan kalau alasan per item kosong.">
-        <input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} />
-      </Field>
-      <Hint>{filled.length} item dihitung · {diffs.length} item selisih</Hint>
-      <Button className="w-full" onClick={save} busy={busy}>
-        Simpan Opname
-      </Button>
+              ) : null
+            }
+          />
+        }
+        bottom={
+          <Field label="Catatan umum" hint="Contoh: opname awal mulai pakai aplikasi. Dipakai sebagai alasan kalau alasan per barang kosong.">
+            <input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} />
+          </Field>
+        }
+        summary={
+          <Summary
+            title={`Koreksi stok ${locName(loc)}`}
+            empty="Belum ada selisih. Barang yang fisiknya sama dengan sistem tidak berubah."
+            lines={diffs.map((it) => ({ label: it.name, value: `${diff(it.id) > 0 ? "+" : ""}${fmtNum(diff(it.id))} ${it.unit}`, tone: diff(it.id) < 0 ? ("red" as const) : ("green" as const) }))}
+            footer={`${filled.length} barang dihitung · ${diffs.length} selisih`}
+          />
+        }
+        status={<><b className="text-ink">{filled.length}</b> dihitung · {diffs.length} selisih</>}
+        submit={
+          <Button className="w-full" onClick={save} busy={busy}>
+            Simpan Opname
+          </Button>
+        }
+      />
       {toast.node}
     </>
   );

@@ -1,5 +1,14 @@
 # Catatan Versi — Stok Bakso Gepeng Mas Her
 
+## v0.3.1 — 23 Nov 2026 — Form input lebih ringkas
+- Semua form input (Produksi, Buat Order, Sisa Harian, Rusak/Retur/Tester, Stok Opname) memakai tata letak baru:
+  - Laptop: daftar barang di kiri (2–3 kolom), panel kanan berisi lokasi/tanggal/catatan, ringkasan seperti struk, dan tombol simpan yang menempel.
+  - HP: barang tersusun 2 kolom, tombol simpan menempel di bawah layar (tidak perlu scroll ke paling bawah), plus hitungan "x/19 diisi".
+  - Tekan Enter untuk pindah ke kotak berikutnya; angka otomatis terpilih saat kotak disentuh.
+- Info stok selalu menyebut lokasinya. Di Buat Order tampil stok outlet **dan** stok dapur, misalnya "Stok Putroagung 0 · Dapur 5". Sebelumnya hanya "Stok sistem" (stok outlet) sehingga terlihat 0 padahal stok dapur ada. Angka ikut berubah otomatis saat ada input baru.
+- Stok Opname: kotak kuning + kolom alasan muncul otomatis untuk barang yang selisih; ringkasan koreksi per barang.
+- Menu bawah "Menu" diganti nama menjadi **"Lainnya"** (halaman semua fitur & pengaturan).
+
 ## v0.3.0 — 23 Nov 2026 — Flowchart Panduan & laporan gaya dokumen
 - Panduan: bagian baru **Alur kerja bergambar**: peta alur barang (Dapur → Putroagung/Mealhub) dengan titik bergerak, dan 5 flowchart beranimasi (Order, Harian Outlet, Dapur, Opname, Akses Staf). Langkah menyala bergantian, bisa dijeda/diketuk, warna per peran, efek ke stok (+/−), cabang "Ditolak". Animasi berhenti saat tidak terlihat dan mengikuti pengaturan "kurangi gerakan".
 - Laporan: tampilan dokumen resmi seperti kartu stok cetak. Ada judul besar di tengah, kop usaha dengan garis ganda, info periode/lokasi/dicetak/oleh, tabel bergaris penuh dengan kolom No, baris JUMLAH, dan kolom tanda tangan (Dibuat/Diperiksa/Mengetahui).

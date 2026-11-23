@@ -18,7 +18,7 @@ function navFor(role: Role): NavItem[] {
       { href: "/order/", label: "Order", icon: "🧾" },
       { href: "/stok/", label: "Stok", icon: "📦" },
       { href: "/laporan/", label: "Laporan", icon: "📊" },
-      { href: "/menu/", label: "Menu", icon: "☰" },
+      { href: "/menu/", label: "Lainnya", icon: "☰" },
     ];
   if (role === "dapur")
     return [

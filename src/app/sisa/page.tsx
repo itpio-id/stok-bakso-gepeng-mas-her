@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BizDate, ItemQtyList, LocationSelect, type Qty } from "@/components/forms";
+import { BizDate, FormLayout, ItemQtyList, LocationSelect, stockInfo, Summary, type Qty } from "@/components/forms";
 import { Page } from "@/components/Shell";
 import { Alert, Button, useToast } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
@@ -12,15 +12,15 @@ import { isBoss } from "@/lib/types";
 
 export default function SisaPage() {
   return (
-    <Page title="Sisa Harian" roles={["owner", "supervisor", "outlet"]}>
+    <Page title="Sisa Harian" roles={["owner", "supervisor", "outlet"]} wide>
       <Form />
     </Page>
   );
 }
 
 function Form() {
-  const { me, items, bump, version } = useApp();
-  const { stock } = useStock();
+  const { me, items, bump, version, locName } = useApp();
+  const { stock, loaded } = useStock();
   const boss = isBoss(me!.role);
   const [loc, setLoc] = useState(me!.location_id || "putroagung");
   const [date, setDate] = useState(me!.today);
@@ -71,33 +71,72 @@ function Form() {
     }
   }
 
-  // stok sistem sebelum pemakaian hari ini = stok sekarang + pemakaian yang sudah tercatat hari ini
+  // stok sistem outlet saat ini (ikut berubah otomatis saat ada kiriman/rusak baru)
   const sys = (id: number) => stock[`${loc}:${id}`] ?? 0;
+  const filled = items.filter((i) => q[i.id] !== undefined && q[i.id] !== "");
+  const over = filled.filter((i) => !done && Number(q[i.id]) > sys(i.id));
 
   return (
     <>
-      <p className="text-sm text-muted">
-        Isi saat outlet <b>tutup</b>: hitung barang yang masih ada di rak/freezer. Sistem menghitung pemakaian = stok awal + diterima − sisa − rusak.
-      </p>
-      {boss && <LocationSelect value={loc} onChange={setLoc} kind="outlet" label="Outlet" />}
-      <BizDate value={date} onChange={setDate} />
-      {done && (
-        <Alert tone="green">
-          ✅ Sudah dilaporkan oleh <b>{done.by}</b>. Kalau ada yang salah hitung, ubah angkanya lalu simpan lagi (menggantikan laporan sebelumnya).
-        </Alert>
-      )}
-      <ItemQtyList
-        value={q}
-        onChange={setQ}
-        placeholder="?"
-        hint="Ketik sisa fisik yang dihitung. Habis = 0. Semua item wajib diisi."
-        info={(it) => (done ? `Sisa tercatat` : `Stok sistem: ${fmtNum(sys(it.id))} ${it.unit}`)}
-        highlight={(it) => q[it.id] !== undefined && q[it.id] !== "" && !done && Number(q[it.id]) > sys(it.id)}
+      <FormLayout
+        top={
+          <>
+            <p className="text-sm text-muted">
+              Isi saat outlet <b>tutup</b>: hitung barang yang masih ada di rak/freezer. Pemakaian = stok sistem − sisa fisik.
+            </p>
+            {boss ? (
+              <LocationSelect value={loc} onChange={setLoc} kind="outlet" label="Outlet" />
+            ) : (
+              <p className="text-sm rounded-2xl bg-white border border-line px-4 py-3">
+                Outlet: <b>{locName(loc)}</b>
+              </p>
+            )}
+            <BizDate value={date} onChange={setDate} />
+            {done && (
+              <Alert tone="green">
+                ✅ Sudah dilaporkan oleh <b>{done.by}</b>. Kalau ada yang salah hitung, ubah angkanya lalu simpan lagi (menggantikan laporan sebelumnya).
+              </Alert>
+            )}
+          </>
+        }
+        items={
+          <ItemQtyList
+            value={q}
+            onChange={setQ}
+            placeholder="?"
+            hint="Ketik sisa fisik yang dihitung. Habis = 0. Semua barang wajib diisi."
+            info={done ? () => "Sisa tercatat" : stockInfo(stock, [{ id: loc, label: "sistem" }], loaded)}
+            tone={(it) => (over.includes(it) ? "red" : undefined)}
+          />
+        }
+        summary={
+          <Summary
+            title="Pemakaian hari ini"
+            empty="Isi sisa fisik untuk melihat perkiraan pemakaian."
+            lines={filled.map((it) => {
+              const p = sys(it.id) - Number(String(q[it.id]).replace(",", "."));
+              return { label: it.name, value: done ? `sisa ${fmtNum(Number(q[it.id]))}` : `${fmtNum(p)} ${it.unit}`, tone: p < 0 ? ("red" as const) : undefined };
+            })}
+            footer={
+              <>
+                {filled.length}/{items.length} barang diisi
+                {over.length > 0 && <span className="block text-brand font-semibold">{over.length} barang sisanya lebih banyak dari stok sistem. Cek lagi hitungannya.</span>}
+              </>
+            }
+          />
+        }
+        status={
+          <>
+            <b className="text-ink">{filled.length}</b>/{items.length} diisi
+            {over.length > 0 && <span className="block text-brand font-semibold">{over.length} perlu dicek</span>}
+          </>
+        }
+        submit={
+          <Button className="w-full" onClick={save} busy={busy}>
+            {done ? "Simpan Ulang" : "Simpan Sisa"}
+          </Button>
+        }
       />
-      <p className="text-xs text-muted">Baris merah = sisa lebih banyak dari stok sistem. Cek lagi hitungannya, atau beri tahu owner.</p>
-      <Button className="w-full" onClick={save} busy={busy}>
-        {done ? "Simpan Ulang Sisa" : "Simpan Sisa Harian"}
-      </Button>
       {toast.node}
     </>
   );

@@ -6,7 +6,7 @@ import { useApp } from "@/lib/app-context";
 
 export default function MenuPage() {
   return (
-    <Page title="Menu" roles={["owner", "supervisor"]} wide>
+    <Page title="Menu Lainnya" roles={["owner", "supervisor"]} wide>
       <Grid />
     </Page>
   );
@@ -17,6 +17,10 @@ function Grid() {
   const owner = me!.role === "owner";
   return (
     <>
+      <p className="text-sm text-muted">
+        Semua fitur aplikasi ada di sini, termasuk yang tidak muat di menu bawah: Produksi, Sisa Harian, Rusak, Opname
+        {owner ? ", serta pengaturan staf, barang, nomor WA, dan Panduan" : ""}.
+      </p>
       <SectionTitle title="Input" sub="Catat pergerakan barang" />
       <Card className="py-5">
         <MenuGrid>

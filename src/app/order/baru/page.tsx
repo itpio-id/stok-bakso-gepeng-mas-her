@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { BizDate, ItemQtyList, LocationSelect, stockInfo, toLines, type Qty } from "@/components/forms";
+import { BizDate, FormLayout, ItemQtyList, LocationSelect, stockInfo, Summary, summaryLines, toLines, type Qty } from "@/components/forms";
 import { Page } from "@/components/Shell";
 import { Button, Field, inputCls, useToast } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
@@ -12,16 +12,16 @@ import { isBoss } from "@/lib/types";
 
 export default function OrderBaruPage() {
   return (
-    <Page title="Buat Order" back="/order/" roles={["owner", "supervisor", "outlet"]}>
+    <Page title="Buat Order" back="/order/" roles={["owner", "supervisor", "outlet"]} wide>
       <Form />
     </Page>
   );
 }
 
 function Form() {
-  const { me, locName, bump } = useApp();
+  const { me, locName, bump, items } = useApp();
   const router = useRouter();
-  const { stock } = useStock();
+  const { stock, loaded } = useStock();
   const boss = isBoss(me!.role);
   const [outlet, setOutlet] = useState(me!.location_id || "putroagung");
   const [q, setQ] = useState<Qty>({});
@@ -51,38 +51,55 @@ function Form() {
     }
   }
 
+  const lines = summaryLines(q, items);
+
   return (
     <>
-      {boss ? (
-        <LocationSelect value={outlet} onChange={setOutlet} kind="outlet" label="Untuk outlet" hint="Pilih outlet yang meminta barang." />
-      ) : (
-        <p className="text-sm">
-          Order untuk outlet <b>{locName(outlet)}</b>
-        </p>
-      )}
-      <BizDate value={date} onChange={setDate} />
-      <ItemQtyList
-        value={q}
-        onChange={setQ}
-        info={stockInfo(stock, outlet)}
-        hint="Ketik jumlah yang diminta dari dapur. Kosongkan item yang tidak perlu."
+      <FormLayout
+        top={
+          <>
+            {boss ? (
+              <LocationSelect value={outlet} onChange={setOutlet} kind="outlet" label="Untuk outlet" hint="Pilih outlet yang meminta barang." />
+            ) : (
+              <p className="text-sm rounded-2xl bg-white border border-line px-4 py-3">
+                Order untuk outlet <b>{locName(outlet)}</b>
+              </p>
+            )}
+            <BizDate value={date} onChange={setDate} />
+          </>
+        }
+        items={
+          <ItemQtyList
+            value={q}
+            onChange={setQ}
+            info={stockInfo(stock, [{ id: outlet, label: locName(outlet) }, { id: "dapur", label: "Dapur" }], loaded)}
+            hint="Ketik jumlah yang diminta dari dapur. Kosongkan barang yang tidak perlu."
+          />
+        }
+        bottom={
+          <>
+            <Field label="Catatan (opsional)" hint="Contoh: untuk acara besok, tolong kirim sebelum jam 10.">
+              <input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} />
+            </Field>
+            {boss && (
+              <label className="flex items-start gap-3 bg-white border border-line rounded-2xl p-3 cursor-pointer">
+                <input type="checkbox" className="w-5 h-5 mt-0.5 accent-[#d62718]" checked={approve} onChange={(e) => setApprove(e.target.checked)} />
+                <span>
+                  <b>Langsung ACC</b>
+                  <span className="block text-xs text-muted">Untuk order mendesak. Dapur bisa langsung mengirim.</span>
+                </span>
+              </label>
+            )}
+          </>
+        }
+        summary={<Summary title={`Order ${locName(outlet)}`} lines={lines} footer="Setelah order dibuat, tekan tombol WhatsApp untuk minta ACC owner." />}
+        status={<><b className="text-ink">{lines.length}</b> barang diminta</>}
+        submit={
+          <Button className="w-full" onClick={save} busy={busy}>
+            Kirim Order
+          </Button>
+        }
       />
-      <Field label="Catatan (opsional)" hint="Contoh: untuk acara besok, tolong kirim sebelum jam 10.">
-        <input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} />
-      </Field>
-      {boss && (
-        <label className="flex items-start gap-3 bg-white border border-line rounded-xl p-3">
-          <input type="checkbox" className="w-5 h-5 mt-0.5 accent-[#d62718]" checked={approve} onChange={(e) => setApprove(e.target.checked)} />
-          <span>
-            <b>Langsung ACC</b>
-            <span className="block text-xs text-muted">Untuk order mendesak. Dapur bisa langsung mengirim.</span>
-          </span>
-        </label>
-      )}
-      <Button className="w-full" onClick={save} busy={busy}>
-        Kirim Order
-      </Button>
-      <p className="text-xs text-muted text-center">Setelah order dibuat, tekan tombol WhatsApp untuk minta ACC owner.</p>
       {toast.node}
     </>
   );

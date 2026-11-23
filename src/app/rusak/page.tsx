@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BizDate, ItemQtyList, LocationSelect, stockInfo, toLines, type Qty } from "@/components/forms";
+import { BizDate, FormLayout, ItemQtyList, LocationSelect, Segmented, stockInfo, Summary, summaryLines, toLines, type Qty } from "@/components/forms";
 import { Page } from "@/components/Shell";
 import { Button, Field, inputCls, useToast } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
@@ -17,15 +17,15 @@ const KINDS = [
 
 export default function RusakPage() {
   return (
-    <Page title="Rusak / Retur / Tester">
+    <Page title="Rusak / Retur / Tester" wide>
       <Form />
     </Page>
   );
 }
 
 function Form() {
-  const { me, locName, bump } = useApp();
-  const { stock } = useStock();
+  const { me, locName, bump, items } = useApp();
+  const { stock, loaded } = useStock();
   const boss = isBoss(me!.role);
   const [loc, setLoc] = useState(me!.location_id || "dapur");
   const [kind, setKind] = useState<(typeof KINDS)[number]["id"]>("rusak");
@@ -53,29 +53,46 @@ function Form() {
     }
   }
 
+  const lines = summaryLines(q, items);
+  const kindLabel = KINDS.find((k) => k.id === kind)!.label;
+
   return (
     <>
-      {boss ? <LocationSelect value={loc} onChange={setLoc} /> : <p className="text-sm">Lokasi: <b>{locName(loc)}</b></p>}
-      <BizDate value={date} onChange={setDate} />
-      <div className="grid grid-cols-3 gap-2">
-        {KINDS.map((k) => (
-          <button
-            key={k.id}
-            onClick={() => setKind(k.id)}
-            className={`min-h-12 rounded-xl border text-sm font-semibold ${kind === k.id ? "bg-ink text-white border-ink" : "bg-white border-line"}`}
-          >
-            {k.label}
-          </button>
-        ))}
-      </div>
-      <p className="text-xs text-muted -mt-2">{KINDS.find((k) => k.id === kind)?.hint}</p>
-      <ItemQtyList value={q} onChange={setQ} info={stockInfo(stock, loc)} hint="Ketik jumlah yang keluar. Kosongkan item lain." />
-      <Field label="Keterangan (wajib)" hint="Contoh: bakso basi karena freezer mati semalam.">
-        <input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} />
-      </Field>
-      <Button className="w-full" onClick={save} busy={busy}>
-        Simpan
-      </Button>
+      <FormLayout
+        top={
+          <>
+            {boss ? (
+              <LocationSelect value={loc} onChange={setLoc} />
+            ) : (
+              <p className="text-sm rounded-2xl bg-white border border-line px-4 py-3">
+                Lokasi: <b>{locName(loc)}</b>
+              </p>
+            )}
+            <BizDate value={date} onChange={setDate} />
+            <Segmented label="Jenis" value={kind} onChange={setKind} options={KINDS.map((k) => ({ id: k.id, label: k.label, hint: k.hint }))} />
+          </>
+        }
+        items={
+          <ItemQtyList
+            value={q}
+            onChange={setQ}
+            info={stockInfo(stock, [{ id: loc, label: locName(loc) }], loaded)}
+            hint="Ketik jumlah yang keluar. Kosongkan barang lain."
+          />
+        }
+        bottom={
+          <Field label="Keterangan (wajib)" hint="Contoh: bakso basi karena freezer mati semalam.">
+            <input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} />
+          </Field>
+        }
+        summary={<Summary title={`${kindLabel} · keluar dari ${locName(loc)}`} lines={lines.map((l) => ({ ...l, value: `−${l.value}`, tone: "red" as const }))} />}
+        status={<><b className="text-ink">{lines.length}</b> barang · {kindLabel}</>}
+        submit={
+          <Button className="w-full" onClick={save} busy={busy}>
+            Simpan
+          </Button>
+        }
+      />
       {toast.node}
     </>
   );
