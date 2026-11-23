@@ -1,5 +1,8 @@
 # Catatan Versi — Stok Bakso Gepeng Mas Her
 
+## v0.6.1 — 23 Nov 2026 — Panduan tanpa hal teknis
+- Panduan owner: bagian "Teknis" (hosting, database, subdomain, backup) dihapus dan diganti **Bantuan** berisi alamat aplikasi dan cara pasang di HP. Petunjuk backup data pindah ke SETUP.md (catatan pengembang).
+
 ## v0.6.0 — 23 Nov 2026 — Domain baru, popup pengaturan wajib, menu tanpa geser
 - Alamat aplikasi: **https://stokbakgepmasher.itpio.id** (Panduan, Kebijakan Privasi, kaki laporan, dan SETUP ikut diperbarui).
 - **Popup wajib untuk owner** setelah login, selama nomor WhatsApp owner belum tersimpan. Popup tidak bisa ditutup sebelum pengaturan disimpan, dan tidak muncul lagi setelah tersimpan. Nomor WA wajib, email opsional.

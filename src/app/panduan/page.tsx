@@ -126,25 +126,15 @@ export default function PanduanPage() {
         />
       </Sec>
 
-      <H>3. Teknis</H>
+      <H>3. Bantuan</H>
 
-      <Sec title="🌐 Alamat & hosting">
+      <Sec title="📱 Alamat & pasang di HP">
         <Steps
           items={[
-            <>Aplikasi: <b>https://stokbakgepmasher.itpio.id</b> (Cloudflare, gratis).</>,
-            <>Database: <b>Supabase</b> (gratis). Login staf lewat Google.</>,
-            <>Subdomain diatur di Cloudflare → domain itpio.id → <i>Workers & Pages</i> → proyek → <i>Custom domains</i>.</>,
-            <>Pasang di HP: Chrome ⋮ → <i>Tambahkan ke layar utama</i> (iPhone: Safari → Bagikan → <i>Tambah ke Layar Utama</i>).</>,
-          ]}
-        />
-      </Sec>
-
-      <Sec title="💾 Backup data">
-        <Steps
-          items={[
-            <>Paket gratis Supabase tidak menyimpan backup harian yang bisa diunduh, jadi lakukan backup manual <b>sebulan sekali</b>.</>,
-            <>Buka supabase.com → proyek → <i>Table Editor</i> → pilih tabel (transactions, orders, order_lines, daily_counts, opnames, opname_lines, staff, items) → <i>Export → CSV</i>. Simpan di Google Drive.</>,
-            <>Catatan: proyek Supabase gratis akan <b>dijeda</b> kalau tidak ada aktivitas 7 hari. Selama aplikasi dipakai setiap hari, aman.</>,
+            <>Alamat aplikasi: <b>stokbakgepmasher.itpio.id</b>. Bagikan alamat ini ke staf.</>,
+            <>Android (Chrome): menu ⋮ → <i>Tambahkan ke layar utama</i>.</>,
+            <>iPhone (Safari): tombol Bagikan → <i>Tambah ke Layar Utama</i>.</>,
+            <>Setelah dipasang, aplikasi dibuka dari ikon logo Mas Her seperti aplikasi biasa.</>,
           ]}
         />
       </Sec>

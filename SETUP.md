@@ -105,7 +105,7 @@ Urutannya: **A. Supabase → B. Google Login → C. Cloudflare → D. Hari perta
 
 ## Catatan paket gratis
 
-- **Supabase Free**: proyek dijeda kalau tidak dipakai 7 hari. Kalau dipakai setiap hari, aman. Backup dilakukan manual sebulan sekali (lihat Panduan di aplikasi).
+- **Supabase Free**: proyek dijeda kalau tidak dipakai 7 hari. Kalau dipakai setiap hari, aman. Backup dilakukan manual sebulan sekali (lihat bagian Backup data).
 - **Cloudflare Workers Free**: boleh untuk usaha komersial, dengan batas jauh di atas kebutuhan 3 lokasi.
 
 Kendala teknis: hubungi itpio.id
@@ -118,3 +118,7 @@ Setiap perubahan dicatat di `CHANGELOG.md` dan diberi tag git (`v0.3.0`, `v0.4.0
 - Bandingkan dua versi: `git diff v0.5.0 v0.6.0`
 - **Kembalikan aplikasi online ke deploy sebelumnya** (cepat, tanpa build): `npx wrangler rollback` lalu pilih versi.
 - Deploy ulang versi lama dari kode: `git checkout v0.5.0` → `npm run deploy` → `git checkout main` (kembali ke versi terbaru).
+
+## Backup data
+Paket gratis Supabase tidak menyediakan backup harian yang bisa diunduh, jadi backup manual **sebulan sekali**:
+supabase.com → proyek → **Table Editor** → pilih tabel (`transactions`, `orders`, `order_lines`, `daily_counts`, `opnames`, `opname_lines`, `staff`, `items`, `settings`) → **Export → CSV**, simpan di Google Drive.
