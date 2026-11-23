@@ -122,3 +122,20 @@ Setiap perubahan dicatat di `CHANGELOG.md` dan diberi tag git (`v0.3.0`, `v0.4.0
 ## Backup data
 Paket gratis Supabase tidak menyediakan backup harian yang bisa diunduh, jadi backup manual **sebulan sekali**:
 supabase.com → proyek → **Table Editor** → pilih tabel (`transactions`, `orders`, `order_lines`, `daily_counts`, `opnames`, `opname_lines`, `staff`, `items`, `settings`) → **Export → CSV**, simpan di Google Drive.
+
+## Kosongkan data transaksi (mulai dari nol)
+Untuk menghapus data uji coba sebelum dipakai sungguhan. **Tidak bisa dibatalkan**, jadi backup dulu (lihat di atas).
+
+1. Supabase → **SQL Editor** → New query → tempel seluruh isi [`supabase/tools/reset_data_transaksi.sql`](supabase/tools/reset_data_transaksi.sql) → **Run**.
+2. Tabel hasil di bawah harus menunjukkan 0 untuk transaksi, dan angka staf/lokasi/barang tetap.
+3. Lakukan **Stok Opname di ketiga lokasi** untuk mengisi stok awal yang benar.
+
+| Dikosongkan | Tetap disimpan (jangan dihapus) |
+|---|---|
+| `transactions` (semua mutasi stok → stok jadi 0) | `staff` (owner & staf, termasuk akun developer terkunci) |
+| `orders`, `order_lines` (nomor order mulai #1 lagi) | `locations` (Dapur Utama, Putroagung, Mealhub) |
+| `opnames`, `opname_lines` | `items` (daftar barang & satuan) |
+| `daily_counts` (sisa harian & pemakaian) | `item_minimums` (stok minimum per lokasi) |
+| | `settings` (nomor WA & email owner) |
+
+Akun login Google (Supabase → Authentication → Users) tidak tersentuh. Jangan dihapus dari sana, karena staf harus login ulang dan bisa dianggap belum terdaftar.

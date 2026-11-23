@@ -1,5 +1,8 @@
 # Catatan Versi — Stok Bakso Gepeng Mas Her
 
+## v0.6.3 — 23 Nov 2026 — Skrip kosongkan data transaksi
+- Skrip baru `supabase/tools/reset_data_transaksi.sql` untuk menghapus semua data uji coba (order, kiriman, produksi, sisa harian, opname, mutasi stok) dan mulai dari nol. Staf, lokasi, daftar barang, stok minimum, dan pengaturan WA tetap disimpan. Panduan di SETUP.md.
+
 ## v0.6.2 — 23 Nov 2026 — Panah dropdown lebih jelas
 - Panah di dropdown (filter Order, pilihan tab Laporan, alur kerja di Panduan) diganti panah tebal yang lebih besar dalam lingkaran, supaya jelas terlihat bisa diketuk di HP.
 
