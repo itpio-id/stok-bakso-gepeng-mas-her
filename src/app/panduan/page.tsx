@@ -23,7 +23,7 @@ export default function PanduanPage() {
           items={[
             <><b>Minta barang</b>: Beranda → <i>Buat Order</i> → jenis <i>Minta barang</i> → pilih <b>Dari</b> (Dapur atau outlet lain). <b>Ke</b> otomatis outlet Anda. Di tiap barang terlihat stok Dapur, Putroagung, dan Mealhub, jadi tahu mintanya ke mana.</>,
             <>Isi jumlah → <i>Kirim Permintaan</i>.</>,
-            <>Tekan <b>💬 Minta ACC via WhatsApp</b>. WA terbuka berisi rincian order dan link. Kirim ke owner.</>,
+            <>Tekan tombol <b>💬 WA</b> owner yang dituju (ada tombol untuk tiap owner). WA terbuka berisi rincian order dan link. Tinggal kirim.</>,
             <>Tunggu status berubah jadi <i>Di-ACC</i> lalu <i>Dikirim</i>. Halaman update sendiri, tidak perlu refresh.</>,
             <>Saat barang datang: buka order → <b>📦 Diterima</b> → hitung barang, ketik jumlah sebenarnya → <i>Diterima</i>. Kalau beda dengan kiriman, baris jadi merah dan tercatat sebagai selisih.</>,
             <><b>Setiap tutup</b>: menu <i>Sisa</i> → hitung sisa fisik semua item (habis = 0) → <i>Simpan</i>. Batas jam 04.00 pagi. Kalau lupa, owner melihat tanda merah “belum lapor”.</>,
@@ -188,7 +188,7 @@ const FLOWS: { id: string; label: string; title: string; sub: string; steps: Flo
     sub: "Penerima meminta, owner ACC, pengirim mengirim",
     steps: [
       { lane: "outlet", icon: "🧾", title: "Buat permintaan", desc: <>Buat Order → <i>Minta barang</i> → pilih <b>Dari</b>: Dapur atau outlet lain. Stok ketiga lokasi terlihat di tiap barang.</>, effect: { text: "Status: Menunggu ACC", tone: "info" } },
-      { lane: "outlet", icon: "💬", title: "Minta ACC lewat WhatsApp", desc: <>Tekan <b>Minta ACC via WhatsApp</b> (atau Email). Pesan berisi rute Dari → Ke, rincian, dan link.</> },
+      { lane: "outlet", icon: "💬", title: "Minta ACC lewat WhatsApp", desc: <>Tekan tombol <b>WA</b> owner yang dituju (atau Email). Pesan berisi rute Dari → Ke, rincian, dan link.</> },
       {
         lane: "boss",
         icon: "✅",

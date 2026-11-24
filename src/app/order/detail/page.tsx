@@ -7,6 +7,7 @@ import { useApp } from "@/lib/app-context";
 import { fmtDate, fmtNum, fmtTime, getParam } from "@/lib/format";
 import { useStock } from "@/lib/hooks";
 import { rpc, supabase } from "@/lib/supabase";
+import { loadOwnerContacts, waNumber, type OwnerContact } from "@/components/OwnerSettings";
 import { KIND_LABEL, STATUS_LABEL, isBoss, statusTone, type Order, type OrderLine } from "@/lib/types";
 
 export default function OrderDetailPage() {
@@ -29,22 +30,15 @@ function Detail() {
   const [q, setQ] = useState<Record<number, string>>({});
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  const [ownerWa, setOwnerWa] = useState("");
-  const [ownerEmail, setOwnerEmail] = useState("");
+  const [owners, setOwners] = useState<OwnerContact[] | null>(null);
   const toast = useToast();
 
   useEffect(() => {
     setId(Number(getParam("id")));
     setIsNew(getParam("baru") === "1");
-    supabase
-      .from("settings")
-      .select("key,value")
-      .in("key", ["owner_wa", "owner_email"])
-      .then(({ data }) => {
-        const m = Object.fromEntries((data || []).map((r: { key: string; value: string }) => [r.key, r.value || ""]));
-        setOwnerWa(m.owner_wa || "");
-        setOwnerEmail(m.owner_email || "");
-      });
+    loadOwnerContacts()
+      .then(setOwners)
+      .catch(() => setOwners([]));
   }, []);
 
   useEffect(() => {
@@ -138,12 +132,11 @@ function Detail() {
       `Mohon ACC di sini: ${url}`,
     ].join("\n");
   }
-  function waLink() {
-    const num = ownerWa.replace(/\D/g, "").replace(/^0/, "62");
-    return `https://wa.me/${num}?text=${encodeURIComponent(message(true))}`;
+  function waLink(wa: string) {
+    return `https://wa.me/${waNumber(wa)}?text=${encodeURIComponent(message(true))}`;
   }
-  function mailLink() {
-    return `mailto:${ownerEmail}?subject=${encodeURIComponent(`Permintaan barang #${o!.id}: ${route}`)}&body=${encodeURIComponent(message(false))}`;
+  function mailLink(email: string) {
+    return `mailto:${email}?subject=${encodeURIComponent(`Permintaan barang #${o!.id}: ${route}`)}&body=${encodeURIComponent(message(false))}`;
   }
 
   const col = (l: OrderLine) => {
@@ -291,22 +284,35 @@ function Detail() {
       {/* Aksi */}
       {mode === null && (
         <div className="space-y-2">
-          {o.status === "menunggu" && (
-            <a href={waLink()} target="_blank" rel="noreferrer" className="block">
-              <Button variant="wa" className="w-full">
-                💬 Minta ACC via WhatsApp
-              </Button>
-            </a>
+          {o.status === "menunggu" && owners && owners.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-sm font-bold">Minta ACC ke owner:</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {owners.map((c) => (
+                  <a key={c.id} href={waLink(c.wa)} target="_blank" rel="noreferrer" className="block">
+                    <Button variant="wa" className="w-full">
+                      💬 WA {c.name}
+                    </Button>
+                  </a>
+                ))}
+              </div>
+              {owners.some((c) => c.email) && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {owners
+                    .filter((c) => c.email)
+                    .map((c) => (
+                      <a key={c.id} href={mailLink(c.email)} className="block">
+                        <Button variant="secondary" className="w-full">
+                          ✉️ Email {c.name}
+                        </Button>
+                      </a>
+                    ))}
+                </div>
+              )}
+            </div>
           )}
-          {o.status === "menunggu" && ownerEmail && (
-            <a href={mailLink()} className="block">
-              <Button variant="secondary" className="w-full">
-                ✉️ Minta ACC via Email
-              </Button>
-            </a>
-          )}
-          {o.status === "menunggu" && !ownerWa && boss && (
-            <Hint>Nomor WA owner belum diisi. Atur di Akun Saya → Pengaturan agar pesan langsung ke owner.</Hint>
+          {o.status === "menunggu" && owners && owners.length === 0 && (
+            <Hint>Belum ada owner yang mengisi nomor WA. Owner perlu mengisinya di Akun Saya agar tombol WA muncul di sini.</Hint>
           )}
           {canAcc && (
             <div className="grid grid-cols-2 gap-2">

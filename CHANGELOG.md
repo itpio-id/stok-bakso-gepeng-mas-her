@@ -1,5 +1,11 @@
 # Catatan Versi — Stok Bakso Gepeng Mas Her
 
+## v0.7.0 — 24 Nov 2026 — ACC langsung ke WA masing-masing owner
+- Nomor WA tujuan ACC sekarang **per owner**. Dulu hanya satu nomor bersama (yang terisi nomor developer).
+- Di detail order yang menunggu ACC muncul tombol **💬 WA {nama owner}** untuk setiap owner yang sudah mengisi nomor, plus tombol email kalau diisi.
+- Popup wajib setelah login muncul untuk tiap owner sampai nomor WA-nya sendiri tersimpan. Akun developer (terkunci) tidak diminta.
+- Nomor bersama lama (`owner_wa`) tidak dipakai lagi.
+
 ## v0.6.3 — 23 Nov 2026 — Skrip kosongkan data transaksi
 - Skrip baru `supabase/tools/reset_data_transaksi.sql` untuk menghapus semua data uji coba (order, kiriman, produksi, sisa harian, opname, mutasi stok) dan mulai dari nol. Staf, lokasi, daftar barang, stok minimum, dan pengaturan WA tetap disimpan. Panduan di SETUP.md.
 

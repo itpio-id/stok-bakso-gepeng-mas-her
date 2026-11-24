@@ -6,29 +6,60 @@ import { demoRole } from "@/lib/demo";
 import { rpc, supabase } from "@/lib/supabase";
 import { Button, Field, inputCls, useToast } from "./ui";
 
-/** Sudah ada nomor WA owner tersimpan? Disimpan di memori agar tidak dicek ulang tiap pindah halaman. */
+/**
+ * Kontak ACC disimpan PER OWNER di tabel settings dengan key `owner_contact:<staff_id>`
+ * dan value JSON {name, wa, email}. Tabel settings bisa dibaca semua staf, jadi outlet
+ * bisa melihat daftar owner tujuan ACC tanpa akses ke tabel staff.
+ */
+const PREFIX = "owner_contact:";
+
+export type OwnerContact = { id: string; name: string; wa: string; email: string };
+
+/** Sudah ada nomor WA milik owner yang sedang login? Disimpan di memori agar tidak dicek ulang tiap pindah halaman. */
 let waSaved: boolean | null = null;
 
 function cleanWa(v: string) {
   return v.replace(/[^\d+]/g, "");
 }
-function validWa(v: string) {
+export function validWa(v: string) {
   const d = v.replace(/\D/g, "");
   return /^(0|62)8\d{7,12}$/.test(d);
 }
+export function waNumber(v: string) {
+  return v.replace(/\D/g, "").replace(/^0/, "62");
+}
 
-async function loadSettings() {
-  const { data, error } = await supabase.from("settings").select("key,value").in("key", ["owner_wa", "owner_email"]);
+function parse(key: string, value: string | null): OwnerContact | null {
+  try {
+    const v = JSON.parse(value || "{}");
+    return { id: key.slice(PREFIX.length), name: String(v.name || "Owner"), wa: String(v.wa || ""), email: String(v.email || "") };
+  } catch {
+    return null;
+  }
+}
+
+/** Semua owner yang sudah mengisi nomor WA, urut nama. */
+export async function loadOwnerContacts(): Promise<OwnerContact[]> {
+  const { data, error } = await supabase.from("settings").select("key,value").like("key", `${PREFIX}%`);
   if (error) throw error;
-  const m = Object.fromEntries((data || []).map((r: { key: string; value: string }) => [r.key, r.value || ""]));
-  return { wa: (m.owner_wa as string) || "", email: (m.owner_email as string) || "" };
+  return (data || [])
+    .map((r: { key: string; value: string | null }) => parse(r.key, r.value))
+    .filter((c): c is OwnerContact => !!c && validWa(c.wa))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+async function loadMine(id: string): Promise<OwnerContact | null> {
+  const { data, error } = await supabase.from("settings").select("key,value").eq("key", PREFIX + id).maybeSingle();
+  if (error) throw error;
+  return data ? parse(data.key, data.value) : null;
 }
 
 /**
- * Form pengaturan owner: nomor WhatsApp (wajib) & email (opsional) tujuan permintaan ACC.
+ * Form kontak ACC milik owner yang sedang login: nomor WhatsApp (wajib) & email (opsional).
  * Dipakai di Akun Saya dan di popup wajib setelah login.
  */
 export function OwnerSettingsForm({ onSaved, autoFocus }: { onSaved?: () => void; autoFocus?: boolean }) {
+  const { me } = useApp();
   const [wa, setWa] = useState("");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,26 +67,29 @@ export function OwnerSettingsForm({ onSaved, autoFocus }: { onSaved?: () => void
   const waRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    loadSettings()
-      .then((s) => {
-        setWa(s.wa);
-        setEmail(s.email);
+    if (!me) return;
+    loadMine(me.id)
+      .then((c) => {
+        if (c) {
+          setWa(c.wa);
+          setEmail(c.email);
+        }
       })
       .catch(() => {});
     if (autoFocus) waRef.current?.focus();
-  }, [autoFocus]);
+  }, [me, autoFocus]);
 
   async function save() {
+    if (!me) return;
     const w = cleanWa(wa);
     const e = email.trim().toLowerCase();
     if (!validWa(w)) return toast.err(new Error("Nomor WhatsApp wajib diisi dengan benar, contoh: 0812xxxxxxx"));
     if (e && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return toast.err(new Error("Format email belum benar, contoh: nama@gmail.com"));
     setBusy(true);
     try {
-      await rpc("rpc_setting_save", { p_key: "owner_wa", p_value: w });
-      await rpc("rpc_setting_save", { p_key: "owner_email", p_value: e });
+      await rpc("rpc_setting_save", { p_key: PREFIX + me.id, p_value: JSON.stringify({ name: me.name, wa: w, email: e }) });
       waSaved = true;
-      toast.ok("Pengaturan tersimpan");
+      toast.ok("Nomor WA Anda tersimpan");
       onSaved?.();
     } catch (err) {
       toast.err(err);
@@ -72,14 +106,14 @@ export function OwnerSettingsForm({ onSaved, autoFocus }: { onSaved?: () => void
         save();
       }}
     >
-      <Field label="Nomor WhatsApp owner (wajib)" hint="Tombol 'Minta ACC via WhatsApp' membuka chat ke nomor ini. Contoh: 0812xxxxxxx">
+      <Field label={`Nomor WhatsApp ${me?.name ?? "Anda"} (wajib)`} hint="Outlet bisa menekan tombol WA atas nama Anda untuk minta ACC. Contoh: 0812xxxxxxx">
         <input ref={waRef} className={inputCls} type="tel" inputMode="tel" autoComplete="tel" required value={wa} onChange={(e) => setWa(e.target.value)} placeholder="0812xxxxxxx" />
       </Field>
-      <Field label="Email owner (opsional)" hint="Kalau diisi, muncul tombol 'Minta ACC via Email' sebagai cadangan WhatsApp.">
+      <Field label="Email (opsional)" hint="Kalau diisi, muncul tombol email atas nama Anda sebagai cadangan WhatsApp.">
         <input className={inputCls} type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@gmail.com" />
       </Field>
       <Button type="submit" className="w-full" busy={busy}>
-        Simpan Pengaturan
+        Simpan
       </Button>
       {toast.node}
     </form>
@@ -87,8 +121,8 @@ export function OwnerSettingsForm({ onSaved, autoFocus }: { onSaved?: () => void
 }
 
 /**
- * Popup wajib untuk owner setelah login: muncul selama nomor WhatsApp owner belum tersimpan.
- * Tidak bisa ditutup sebelum pengaturan disimpan. Setelah tersimpan, tidak muncul lagi.
+ * Popup wajib untuk setiap owner setelah login: muncul selama owner itu belum menyimpan nomor WA-nya sendiri.
+ * Tidak bisa ditutup sebelum tersimpan. Akun developer (terkunci) dilewati.
  */
 export function OwnerSetupGate() {
   const { me } = useApp();
@@ -96,18 +130,19 @@ export function OwnerSetupGate() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (!owner || waSaved) return;
+    if (!owner || !me || waSaved) return;
     let stale = false;
-    loadSettings()
-      .then((s) => {
-        waSaved = validWa(s.wa);
+    Promise.all([loadMine(me.id), supabase.from("staff").select("locked").eq("id", me.id).maybeSingle()])
+      .then(([c, s]) => {
+        const locked = !!(s.data as { locked?: boolean } | null)?.locked;
+        waSaved = locked || (!!c && validWa(c.wa));
         if (!stale) setOpen(!waSaved);
       })
       .catch(() => {}); // gagal memuat (mis. offline): jangan kunci layar
     return () => {
       stale = true;
     };
-  }, [owner]);
+  }, [owner, me]);
 
   // kunci scroll halaman di belakang popup
   useEffect(() => {
@@ -131,10 +166,10 @@ export function OwnerSetupGate() {
         <div className="bg-ink text-white px-5 pt-5 pb-4 rounded-t-3xl">
           <span className="inline-block text-[11px] font-bold uppercase tracking-wide bg-brand rounded-full px-2.5 py-1">Wajib diisi dulu</span>
           <h2 id="setup-title" className="text-xl font-black text-gold mt-2 leading-tight">
-            Atur tujuan permintaan ACC
+            Nomor WA Anda untuk ACC
           </h2>
           <p className="text-sm text-white/80 mt-1">
-            Outlet mengirim permintaan barang ke WhatsApp owner. Isi nomor WA dulu sebelum memakai aplikasi. Bisa diubah nanti di <b>Akun Saya</b>.
+            Outlet mengirim permintaan barang ke WhatsApp owner. Isi nomor WA Anda dulu sebelum memakai aplikasi. Bisa diubah nanti di <b>Akun Saya</b>.
           </p>
         </div>
         <div className="p-5" style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}>

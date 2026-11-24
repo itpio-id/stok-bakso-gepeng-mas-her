@@ -87,7 +87,7 @@ function Info() {
 function OwnerSettings() {
   return (
     <>
-      <SectionTitle title="Pengaturan" sub="Khusus owner. Tujuan pesan saat outlet minta ACC order." />
+      <SectionTitle title="Pengaturan" sub="Khusus owner. Nomor WA Anda untuk menerima permintaan ACC dari outlet." />
       <Card>
         <OwnerSettingsForm />
       </Card>
