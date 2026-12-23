@@ -1,5 +1,10 @@
 # Catatan Versi — Stok Bakso Gepeng Mas Her
 
+## v0.7.1 — 23 Des 2026 — Kredit itpio.id terbaca mesin pencari & AI
+- Link "apps made by itpio.id" langsung ke https://www.itpio.id/ (tanpa redirect, tanpa `noreferrer`) dan ikut tampil di layar muat, sehingga ada di HTML semua halaman aplikasi.
+- Data terstruktur JSON-LD `WebApplication` dengan `creator` ITPIO (`https://www.itpio.id/#business`), meta author/creator, dan canonical tiap halaman.
+- `robots.txt` dan `sitemap.xml` baru (halaman masuk & Kebijakan Privasi).
+
 ## v0.7.0 — 24 Nov 2026 — ACC langsung ke WA masing-masing owner
 - Nomor WA tujuan ACC sekarang **per owner**. Dulu hanya satu nomor bersama (yang terisi nomor developer).
 - Di detail order yang menunggu ACC muncul tombol **💬 WA {nama owner}** untuk setiap owner yang sudah mengisi nomor, plus tombol email kalau diisi.

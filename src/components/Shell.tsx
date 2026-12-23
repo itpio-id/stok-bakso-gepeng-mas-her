@@ -78,7 +78,14 @@ export function Page({
       </Center>
     );
 
-  if (!ready || (session && !me && !notRegistered)) return <Spinner />;
+  // Kredit ikut di layar muat: inilah HTML statis yang dibaca mesin pencari & AI tanpa menjalankan JavaScript
+  if (!ready || (session && !me && !notRegistered))
+    return (
+      <>
+        <Spinner />
+        <MadeBy />
+      </>
+    );
 
   if (notRegistered)
     return (
