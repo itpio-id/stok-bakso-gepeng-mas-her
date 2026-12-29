@@ -122,7 +122,7 @@ export function ItemQtyList({
   below,
 }: {
   value: Qty;
-  onChange: (q: Qty) => void;
+  onChange: (q: Qty, itemId: number) => void;
   items?: Item[];
   /** info kecil di bawah nama barang, mis. stok terkini */
   info?: (it: Item) => React.ReactNode;
@@ -187,7 +187,7 @@ export function ItemQtyList({
                   className="w-full min-w-0 min-h-11 bg-transparent pl-3 pr-1 text-right text-lg font-bold tabular-nums placeholder:font-normal placeholder:text-muted/50 focus:outline-none"
                   placeholder={placeholder}
                   value={value[it.id] ?? ""}
-                  onChange={(e) => onChange({ ...value, [it.id]: e.target.value })}
+                  onChange={(e) => onChange({ ...value, [it.id]: e.target.value }, it.id)}
                   onKeyDown={next}
                   onFocus={(e) => e.currentTarget.select()}
                 />
